@@ -61,8 +61,8 @@ The library is named **KMPLogger**. Package: `kmplogger`. Artifact ID: `kmplogge
 |---|---|---|
 | `android.util.Log` constants | Own `Priority`/`LogLevel` int constants with the same values (2..7) | none |
 | `android.util.Log.println/wtf` | `expect fun platformLog(priority, tag, message)` | Android `Log`; iOS/macOS `os_log` or `NSLog`; JVM `System.Logger` or stdout; JS and Wasm `console.*`; Linux and mingw `println`/stderr |
-| `String.format` | **Not in common Kotlin.** Write a common `Formatter` supporting `%s %d %x %X %o %f %e %g %c %b %n %%`, width, precision, flags (`-0+ ,#`), argument index (`%1$s`) | JVM and Android may delegate to `String.format` via `actual` to keep exact parity |
-| `ThreadLocal<String>` | `expect class TagHolder` | JVM/Android: `ThreadLocal`. Native: `@ThreadLocal` object or `kotlin.concurrent`. JS/Wasm: plain field |
+| `String.format` | Not needed. Callers use string templates and lazy message lambdas | none |
+| `ThreadLocal<String>` | Not needed. Tags are a per-call parameter | none |
 | `synchronized`, `@Volatile` | `kotlinx-atomicfu` (`atomic` + CAS copy-on-write list) | none |
 | `StackTraceElement` + `Throwable().stackTrace` | Common abstraction `CallSite(className)` | JVM/Android: real frames. Native: `getStackTrace()` returns address strings, so best-effort symbol parse. JS: parse `Error().stack`, unreliable when minified. Wasm: no tag inference |
 | `Pattern` (regex) | `kotlin.text.Regex` | none |
@@ -85,22 +85,22 @@ Each day ends with: tests passing on JVM plus at least one native target, a comm
 - **Day 2: Priority constants and `Tree` skeleton.** `Priority` values 2..7 (VERBOSE, DEBUG, INFO, WARN, ERROR, ASSERT). Abstract `Tree` with only `log(priority, tag, message, t)`. Test: a subclass receives what is passed.
 
 ### Phase 1: Tree core
-- **Day 3: Level methods `v/d/i/w/e/wtf` with `(message, vararg args)`.** Route through `prepareLog` with no formatting yet. Tests: each level maps to the correct priority.
-- **Day 4: Throwable overloads** `(t, message, vararg)` and `(t)`. Stack-trace-to-string via `stackTraceToString()`. Tests: `messageWithException`, `exceptionOnly`, `nullMessageWithThrowable`, `nullMessageWithoutThrowable`.
-- **Day 5: `log(priority, ...)` overloads.** Test `logAtSpecifiedPriority`.
-- **Day 6: `isLoggable(tag, priority)`** plus the deprecated `isLoggable(priority)` bridge. Tests `isLoggableControlsLogging`, `isLoggableTagControlsLogging`.
-- **Day 7: Explicit tag holder.** `expect class TagHolder` with JVM/Android `ThreadLocal`, Native `@ThreadLocal`, JS/Wasm field. Tests `tagIsClearedWhenNotLoggable` and a multi-thread test on JVM/Native.
+- **Day 3: Level functions** `verbose/debug/info/warn/error/assert(tag: String? = null, message: () -> String)`. The message is a lambda, so callers use string templates and no printf-style formatting exists. Empty messages are swallowed. Tests: priority mapping, tag passthrough, empty message, templates.
+- **Day 4: Throwable support.** Add an optional `throwable: Throwable? = null` parameter and make the message lambda optional so `error(throwable = e)` works. Message and stack trace join as `message + "\n" + trace`; a throwable alone logs the trace. Tests: message with exception, exception only, empty message with and without exception.
+- **Day 5: `log(priority, tag, throwable, message)`** public entry for a runtime priority. Level functions delegate to it. Test `logAtSpecifiedPriority`.
+- **Day 6: `isLoggable(tag, priority)`** overridable filter. The message lambda is evaluated only when it returns true. Tests: priority filter, tag filter, lambda not evaluated when filtered out.
+- **Day 7: Skipped.** Tags are a per-call parameter, so no thread-local tag holder is needed.
 
-### Phase 2: Formatter (largest single piece, split in three)
-- **Day 8: Formatter part 1.** `%s %d %b %c %n %%` plus `null` handling and `formatMessage` hook. Test `noArgsDoesNotFormat` (no args means no formatting), `formatting`, `logsWithCustomFormatter`.
-- **Day 9: Formatter part 2.** Width, precision, flags `- 0 + space ,`, argument index `%1$s`, `%x %X %o`.
-- **Day 10: Formatter part 3.** `%f %e %g`, rounding mode (HALF_UP like Java), `NaN`/`Infinity`, `Long`/`UInt` edge cases, error on missing/mismatched args (`MissingFormatArgumentException` equivalent). JVM/Android `actual` delegates to `String.format`, and a parity test compares both implementations on a table of inputs on JVM.
+### Phase 2: Formatter (dropped)
+- **Day 8: Skipped.** Message lambdas and string templates replace printf-style formatting.
+- **Day 9: Skipped.** See Day 8.
+- **Day 10: Skipped.** See Day 8.
 
 ### Phase 3: Forest
 - **Day 11: Forest basics.** `plant`, `uproot`, `uprootAll`, `forest()`, `treeCount`. Tests `treeCount`, `forestReturnsAllPlanted`, `uprootThrowsIfMissing`, `uprootRemovesTree`, `uprootAllRemovesAll`.
 - **Day 12: Thread safety.** atomicfu copy-on-write snapshot. Concurrent plant/log stress test on JVM and Native.
-- **Day 13: Forest forwarding.** All 24 logging methods forwarded to every tree. `plant(vararg)`, null and self-plant rejection, `Forest.log(...)` throws. Test `recursion`.
-- **Day 14: `KMPLogger.tag(String)` and `asTree()`.** Tag applied to all trees and consumed once. Test `debugTreeCustomTag`-style cases with a test tree.
+- **Day 13: Forest forwarding.** Every level function and `log` forwarded to every tree. `plant(vararg)`, null and self-plant rejection, `Forest.log(...)` throws. Test `recursion`.
+- **Day 14: `asTree()`** for injection and testing. The per-call `tag` parameter replaces the one-time tag.
 
 ### Phase 4: Platform logging output
 - **Day 15: Platform output contract and JVM `DebugTree` output.** `internal expect fun platformLog(...)`, stdout/`System.Logger` actual.
@@ -130,7 +130,6 @@ Cover every behaviour in section 1 with a test (~37 tests). Tests that depend on
 
 ## 5. Risks
 
-- **Formatter parity** (Days 8-10) is the highest risk. Mitigation: table-driven parity test against `java.util.Formatter` on JVM.
 - **DebugTree tag inference** on Native, JS and Wasm cannot match Android. This is a documented, per-platform limitation.
 - **No KMP lint.** Lint rules only protect Android and JVM consumers.
 - **Thread-local semantics** on Native with the new memory model. Cover with a concurrent test.

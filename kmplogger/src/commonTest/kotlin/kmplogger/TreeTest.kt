@@ -8,12 +8,12 @@ class TreeTest {
   fun eachLevelMapsToItsPriority() {
     val tree = TestTree()
 
-    tree.v("verbose")
-    tree.d("debug")
-    tree.i("info")
-    tree.w("warn")
-    tree.e("error")
-    tree.wtf("assert")
+    tree.verbose { "verbose" }
+    tree.debug { "debug" }
+    tree.info { "info" }
+    tree.warn { "warn" }
+    tree.error { "error" }
+    tree.assert { "assert" }
 
     assertEquals(
       listOf(
@@ -29,22 +29,31 @@ class TreeTest {
   }
 
   @Test
-  fun nullOrEmptyMessageIsSwallowed() {
+  fun tagIsPassedToLog() {
     val tree = TestTree()
 
-    tree.d(null)
-    tree.d("")
+    tree.info("Net") { "connected" }
+
+    assertEquals(listOf(LogEntry(Priority.INFO, "Net", "connected", null)), tree.entries)
+  }
+
+  @Test
+  fun emptyMessageIsSwallowed() {
+    val tree = TestTree()
+
+    tree.debug { "" }
 
     assertEquals(emptyList(), tree.entries)
   }
 
   @Test
-  fun argsDoNotFormatYet() {
+  fun templatesAreResolvedByTheCaller() {
     val tree = TestTree()
+    val count = 3
 
-    tree.i("100%", 1, 2)
+    tree.info { "loaded $count items, 100%" }
 
-    assertEquals(listOf(LogEntry(Priority.INFO, null, "100%", null)), tree.entries)
+    assertEquals(listOf(LogEntry(Priority.INFO, null, "loaded 3 items, 100%", null)), tree.entries)
   }
 
   @Test
