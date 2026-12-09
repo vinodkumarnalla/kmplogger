@@ -52,7 +52,7 @@ The library is named **KMPLogger**. Package: `kmplogger`. Artifact ID: `kmplogge
 **Tooling and extras**
 24. Lint rules: `LogNotKMPLogger`, `StringFormatInKMPLogger`, `ThrowableNotAtBeginning`, `BinaryOperationInKMPLogger`, `KMPLoggerArgCount`, `KMPLoggerArgTypes`, `KMPLoggerTagLength`, `KMPLoggerExceptionLogging`.
 25. Java interop (`@JvmStatic`, `@JvmName`) and Java test.
-26. Binary API validation, consumer keep rules, Dokka, Maven publishing, CI.
+26. Binary API validation, consumer keep rules, Dokka, Maven publishing.
 27. Sample app, README, CHANGELOG.
 
 ## 2. KMP problem map (what is not common-code friendly)
@@ -81,7 +81,7 @@ Decisions to confirm on Day 1:
 Each day ends with: tests passing on JVM plus at least one native target, a commit, and a one-line CHANGELOG entry. Tests are written against a common `TestTree` that records calls (no Robolectric).
 
 ### Phase 0: Foundation
-- **Day 1: Project skeleton.** Gradle KMP project with version catalog, all targets, Kotlin 2.x, `kotlin-test`, `.editorconfig`, LICENSE and NOTICE, GitHub Actions CI that runs Android tests on Linux and iOS simulator tests on macOS. Empty `KMPLogger` placeholder class that compiles on every target.
+- **Day 1: Project skeleton.** Gradle KMP project with version catalog, all targets, Kotlin 2.x, `kotlin-test`, `.editorconfig`, LICENSE and NOTICE. Empty `KMPLogger` placeholder class that compiles on every target.
 - **Day 2: Priority constants and `Tree` skeleton.** `Priority` values 2..7 (VERBOSE, DEBUG, INFO, WARN, ERROR, ASSERT). Abstract `Tree` with only `log(priority, tag, message, t)`. Test: a subclass receives what is passed.
 
 ### Phase 1: Tree core
@@ -89,12 +89,12 @@ Each day ends with: tests passing on JVM plus at least one native target, a comm
 - **Day 4: Throwable support.** Add an optional `throwable: Throwable? = null` parameter and make the message lambda optional so `error(throwable = e)` works. Message and stack trace join as `message + "\n" + trace`; a throwable alone logs the trace. Tests: message with exception, exception only, empty message with and without exception.
 - **Day 5: `log(priority, tag, throwable, message)`** public entry for a runtime priority. Level functions delegate to it. Test `logAtSpecifiedPriority`.
 - **Day 6: `isLoggable(tag, priority)`** overridable filter. The message lambda is evaluated only when it returns true. Tests: priority filter, tag filter, lambda not evaluated when filtered out.
-- **Day 7: Skipped.** Tags are a per-call parameter, so no thread-local tag holder is needed.
+- **Day 7: One-time `tag(String)`.** Applies to the next call on the tree, then clears. A tag passed to the call wins. Thread-local on Android, atomic on iOS. Tests: applies once, call tag wins, cleared when filtered, thread isolation (Android host test).
 
-### Phase 2: Formatter (dropped)
-- **Day 8: Skipped.** Message lambdas and string templates replace printf-style formatting.
-- **Day 9: Skipped.** See Day 8.
-- **Day 10: Skipped.** See Day 8.
+### Phase 2: Formatter
+- **Day 8: Formatter core.** Common-code printf-style `%s %d %% %n` with width and the `-` and `0` flags.
+- **Day 9: Formatted overloads.** `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting runs only when loggable. No arguments means the format is logged as is.
+- **Day 10: Formatter completion.** `%f %x %X %b %c`, precision, and a non-throwing fallback (format followed by the arguments).
 
 ### Phase 3: Forest
 - **Day 11: Forest basics.** `plant`, `uproot`, `uprootAll`, `forest()`, `treeCount`. Tests `treeCount`, `forestReturnsAllPlanted`, `uprootThrowsIfMissing`, `uprootRemovesTree`, `uprootAllRemovesAll`.

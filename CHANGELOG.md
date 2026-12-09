@@ -8,4 +8,7 @@
 - Day 4: Throwable support. Level functions take an optional `throwable`, and `message` is optional. The stack trace is appended to the message, or logged alone.
 - Day 5: Public `log(priority, tag, throwable, message)` for a runtime priority. Level functions delegate to it.
 - Day 6: Overridable `isLoggable(tag, priority)`. The message lambda is not evaluated when it returns false.
-- Days 7 to 10: Skipped by design. Tags are a per-call parameter, and string templates replace printf-style formatting.
+- Day 7: One-time `tag(String)` on `Tree`. It applies to the next call only. Thread-local on Android, atomic on iOS.
+- Day 8: Common printf-style formatter with `%s`, `%d`, `%%`, `%n`, width and the `-` and `0` flags.
+- Day 9: Format overloads `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting only runs when the call is loggable.
+- Day 10: Formatter adds `%f`, `%x`, `%X`, `%b`, `%c` and precision. Malformed formats and mismatched arguments never throw; the call logs the format followed by the arguments.
