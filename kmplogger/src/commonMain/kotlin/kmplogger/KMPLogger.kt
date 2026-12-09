@@ -63,6 +63,12 @@ public class KMPLogger private constructor() {
     }
 
     /**
+     * Returns whether a call with this [tag] and [priority] should be logged. Override to filter.
+     * When this returns `false`, the message lambda is not evaluated. Accepts every call by default.
+     */
+    public open fun isLoggable(tag: String?, priority: Int): Boolean = true
+
+    /**
      * Logs at a [priority] chosen at runtime. The level functions delegate to this.
      * See [Priority] for constants.
      */
@@ -72,6 +78,8 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
+      // Skip building the message when the tree filters this call out.
+      if (!isLoggable(tag, priority)) return
       val text = message?.invoke().orEmpty()
       val body = when {
         throwable == null -> text
