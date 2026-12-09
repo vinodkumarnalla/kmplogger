@@ -64,6 +64,66 @@ public class KMPLogger private constructor() {
       log(Priority.ASSERT, tag, throwable, message)
     }
 
+    /** Logs a [Priority.VERBOSE] message built with [formatMessage] from [format] and [args]. */
+    public fun verbose(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.VERBOSE, tag, throwable, format, *args)
+    }
+
+    /** Logs a [Priority.DEBUG] message built with [formatMessage] from [format] and [args]. */
+    public fun debug(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.DEBUG, tag, throwable, format, *args)
+    }
+
+    /** Logs a [Priority.INFO] message built with [formatMessage] from [format] and [args]. */
+    public fun info(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.INFO, tag, throwable, format, *args)
+    }
+
+    /** Logs a [Priority.WARN] message built with [formatMessage] from [format] and [args]. */
+    public fun warn(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.WARN, tag, throwable, format, *args)
+    }
+
+    /** Logs a [Priority.ERROR] message built with [formatMessage] from [format] and [args]. */
+    public fun error(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.ERROR, tag, throwable, format, *args)
+    }
+
+    /** Logs a [Priority.ASSERT] message built with [formatMessage] from [format] and [args]. */
+    public fun assert(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      log(Priority.ASSERT, tag, throwable, format, *args)
+    }
+
     /**
      * Sets a tag for the next log call on this tree, then clears it. A tag passed to that call
      * takes precedence, but the one-time tag is still cleared. Returns this tree for chaining.
@@ -92,6 +152,24 @@ public class KMPLogger private constructor() {
       // Always consume the one-time tag, even when the call passes its own.
       val oneTimeTag = explicitTag.take()
       logResolved(priority, tag ?: oneTimeTag, throwable, message)
+    }
+
+    /**
+     * Logs at a [priority] chosen at runtime, formatting [format] with [args]. Formatting only
+     * runs when the call is loggable. With no [args], [format] is logged as is, so a literal `%`
+     * is safe.
+     */
+    public fun log(
+      priority: Int,
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      val oneTimeTag = explicitTag.take()
+      logResolved(priority, tag ?: oneTimeTag, throwable) {
+        if (args.isEmpty()) format else formatMessage(format, args)
+      }
     }
 
     private fun logResolved(

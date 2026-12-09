@@ -209,4 +209,88 @@ class TreeTest {
 
     assertEquals(listOf(null), tree.entries.map { it.tag })
   }
+
+  @Test
+  fun formatOverloadsMapToPriorities() {
+    val tree = TestTree()
+
+    tree.verbose(format = "v%d", args = arrayOf(1))
+    tree.debug(format = "d%d", args = arrayOf(2))
+    tree.info("T", null, "i%s", "x")
+    tree.warn(format = "w%d", args = arrayOf(4))
+    tree.error(format = "e%d", args = arrayOf(5))
+    tree.assert(format = "a%d", args = arrayOf(6))
+
+    assertEquals(
+      listOf(
+        LogEntry(Priority.VERBOSE, null, "v1", null),
+        LogEntry(Priority.DEBUG, null, "d2", null),
+        LogEntry(Priority.INFO, "T", "ix", null),
+        LogEntry(Priority.WARN, null, "w4", null),
+        LogEntry(Priority.ERROR, null, "e5", null),
+        LogEntry(Priority.ASSERT, null, "a6", null),
+      ),
+      tree.entries,
+    )
+  }
+
+  @Test
+  fun formatWithThrowableAppendsStackTrace() {
+    val tree = TestTree()
+    val e = IllegalStateException("boom")
+
+    tree.error("Net", e, "failed after %d tries", 3)
+
+    assertEquals(
+      listOf(LogEntry(Priority.ERROR, "Net", "failed after 3 tries\n" + e.stackTraceToString(), e)),
+      tree.entries,
+    )
+  }
+
+  @Test
+  fun formatWithoutArgsIsLoggedAsIs() {
+    val tree = TestTree()
+
+    tree.info(format = "100% done %s")
+
+    assertEquals(listOf("100% done %s"), tree.entries.map { it.message })
+  }
+
+  @Test
+  fun logFormatAtSpecifiedPriority() {
+    val tree = TestTree()
+
+    tree.log(Priority.WARN, "Net", null, "%s is slow", "link")
+
+    assertEquals(listOf(LogEntry(Priority.WARN, "Net", "link is slow", null)), tree.entries)
+  }
+
+  @Test
+  fun formattingIsSkippedWhenFilteredOut() {
+    val tree = object : TestTree() {
+      override fun isLoggable(tag: String?, priority: Int): Boolean = false
+    }
+    var evaluated = false
+    val arg = object {
+      override fun toString(): String {
+        evaluated = true
+        return "x"
+      }
+    }
+
+    tree.error(format = "%s", args = arrayOf(arg))
+
+    assertFalse(evaluated)
+    assertEquals(emptyList(), tree.entries)
+  }
+
+  @Test
+  fun formatOverloadConsumesExplicitTag() {
+    val tree = TestTree()
+
+    tree.tag("Once").info(format = "a%d", args = arrayOf(1))
+    tree.info(format = "b%d", args = arrayOf(2))
+
+    assertEquals(listOf("Once", null), tree.entries.map { it.tag })
+  }
 }
