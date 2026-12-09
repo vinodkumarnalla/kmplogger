@@ -158,6 +158,8 @@ public class KMPLogger private constructor() {
      * Logs at a [priority] chosen at runtime, formatting [format] with [args]. Formatting only
      * runs when the call is loggable. With no [args], [format] is logged as is, so a literal `%`
      * is safe.
+     * A malformed format or mismatched arguments never throw. The call logs the format followed
+     * by the arguments in brackets instead.
      */
     public fun log(
       priority: Int,
@@ -168,7 +170,7 @@ public class KMPLogger private constructor() {
     ) {
       val oneTimeTag = explicitTag.take()
       logResolved(priority, tag ?: oneTimeTag, throwable) {
-        if (args.isEmpty()) format else formatMessage(format, args)
+        if (args.isEmpty()) format else safeFormatMessage(format, args)
       }
     }
 

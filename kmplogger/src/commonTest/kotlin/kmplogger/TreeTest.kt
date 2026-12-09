@@ -293,4 +293,14 @@ class TreeTest {
 
     assertEquals(listOf("Once", null), tree.entries.map { it.tag })
   }
+
+  @Test
+  fun badFormatDoesNotThrow() {
+    val tree = TestTree()
+
+    tree.info(format = "bad %q %d", args = arrayOf(1))
+    tree.info(format = "%d", args = arrayOf("text"))
+
+    assertEquals(listOf("bad %q %d [1]", "%d [text]"), tree.entries.map { it.message })
+  }
 }

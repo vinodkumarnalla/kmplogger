@@ -11,3 +11,4 @@
 - Day 7: One-time `tag(String)` on `Tree`. It applies to the next call only. Thread-local on Android, atomic on iOS.
 - Day 8: Common printf-style formatter with `%s`, `%d`, `%%`, `%n`, width and the `-` and `0` flags.
 - Day 9: Format overloads `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting only runs when the call is loggable.
+- Day 10: Formatter adds `%f`, `%x`, `%X`, `%b`, `%c` and precision. Malformed formats and mismatched arguments never throw; the call logs the format followed by the arguments.
