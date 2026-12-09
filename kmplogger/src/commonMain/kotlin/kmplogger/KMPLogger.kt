@@ -5,42 +5,73 @@ public class KMPLogger private constructor() {
 
   /** A facade for handling logging calls. Install instances via `KMPLogger.plant()`. */
   public abstract class Tree {
+    // Level functions take an optional [throwable]. Its stack trace is appended to the message
+    // after a newline, or logged alone when there is no message.
 
     /** Logs a [Priority.VERBOSE] message. [message] is only evaluated when it is logged. */
-    public fun verbose(tag: String? = null, message: () -> String) {
-      dispatch(Priority.VERBOSE, tag, message)
+    public fun verbose(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.VERBOSE, tag, throwable, message)
     }
 
     /** Logs a [Priority.DEBUG] message. [message] is only evaluated when it is logged. */
-    public fun debug(tag: String? = null, message: () -> String) {
-      dispatch(Priority.DEBUG, tag, message)
+    public fun debug(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.DEBUG, tag, throwable, message)
     }
 
     /** Logs a [Priority.INFO] message. [message] is only evaluated when it is logged. */
-    public fun info(tag: String? = null, message: () -> String) {
-      dispatch(Priority.INFO, tag, message)
+    public fun info(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.INFO, tag, throwable, message)
     }
 
     /** Logs a [Priority.WARN] message. [message] is only evaluated when it is logged. */
-    public fun warn(tag: String? = null, message: () -> String) {
-      dispatch(Priority.WARN, tag, message)
+    public fun warn(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.WARN, tag, throwable, message)
     }
 
     /** Logs a [Priority.ERROR] message. [message] is only evaluated when it is logged. */
-    public fun error(tag: String? = null, message: () -> String) {
-      dispatch(Priority.ERROR, tag, message)
+    public fun error(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.ERROR, tag, throwable, message)
     }
 
     /** Logs a [Priority.ASSERT] message, for conditions that should never happen. */
-    public fun assert(tag: String? = null, message: () -> String) {
-      dispatch(Priority.ASSERT, tag, message)
+    public fun assert(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      dispatch(Priority.ASSERT, tag, throwable, message)
     }
 
-    private inline fun dispatch(priority: Int, tag: String?, message: () -> String) {
-      val text = message()
-      // Nothing to log without a message.
-      if (text.isEmpty()) return
-      log(priority, tag, text, null)
+    private fun dispatch(priority: Int, tag: String?, throwable: Throwable?, message: (() -> String)?) {
+      val text = message?.invoke().orEmpty()
+      val body = when {
+        throwable == null -> text
+        text.isEmpty() -> throwable.stackTraceToString()
+        else -> text + "\n" + throwable.stackTraceToString()
+      }
+      // Nothing to log without a message or a throwable.
+      if (body.isEmpty()) return
+      log(priority, tag, body, throwable)
     }
 
     /**
