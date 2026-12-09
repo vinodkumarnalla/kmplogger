@@ -6,7 +6,7 @@ KMPLogger is a Kotlin Multiplatform logging library. Package and module: `kmplog
 ## Daily workflow
 - The roadmap is `kmplogger-plan.md`. Work is done one day (one feature) at a time.
 - Find the next day from the last entry in `CHANGELOG.md`. Do only that day unless the user asks for more.
-- Each day: implement, add tests in `commonTest` (platform-only behaviour goes in `androidHostTest` or `iosTest`), run tests, add one line to `CHANGELOG.md`, commit as `Day N: <summary>`, push, and confirm the GitHub Actions run passes with `gh run watch`.
+- Each day: implement, add tests in `commonTest` (platform-only behaviour goes in `androidHostTest` or `iosTest`), run tests, add one line to `CHANGELOG.md`, commit as `Day N: <summary>`, and push.
 - Reuse `TestTree` in `commonTest` for assertions on logged output.
 
 ## Naming and wording
@@ -15,8 +15,8 @@ KMPLogger is a Kotlin Multiplatform logging library. Package and module: `kmplog
 
 ## Environment
 - Git hosting is GitHub, account `vinodkumarnalla`, repo `vinodkumarnalla/kmplogger` (private). Use `gh`, not `glab`.
-- On this machine, `./gradlew` cannot download its distribution. Use the Homebrew `gradle` (same version, 9.9.3). CI uses `./gradlew`.
-- Xcode is not installed locally, so iOS is verified only in CI (`iosSimulatorArm64Test` on macOS runners).
+- On this machine, `./gradlew` cannot download its distribution. Use the Homebrew `gradle` (same version, 9.9.3).
+- Xcode is not installed locally, and the project has no CI. iOS code is only compiled locally (`gradle :kmplogger:compileKotlinIosSimulatorArm64`), not tested.
 - Local test command: `gradle :kmplogger:testAndroidHostTest`.
 
 ## Code conventions

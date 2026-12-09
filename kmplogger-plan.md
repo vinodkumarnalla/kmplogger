@@ -52,7 +52,7 @@ The library is named **KMPLogger**. Package: `kmplogger`. Artifact ID: `kmplogge
 **Tooling and extras**
 24. Lint rules: `LogNotKMPLogger`, `StringFormatInKMPLogger`, `ThrowableNotAtBeginning`, `BinaryOperationInKMPLogger`, `KMPLoggerArgCount`, `KMPLoggerArgTypes`, `KMPLoggerTagLength`, `KMPLoggerExceptionLogging`.
 25. Java interop (`@JvmStatic`, `@JvmName`) and Java test.
-26. Binary API validation, consumer keep rules, Dokka, Maven publishing, CI.
+26. Binary API validation, consumer keep rules, Dokka, Maven publishing.
 27. Sample app, README, CHANGELOG.
 
 ## 2. KMP problem map (what is not common-code friendly)
@@ -81,7 +81,7 @@ Decisions to confirm on Day 1:
 Each day ends with: tests passing on JVM plus at least one native target, a commit, and a one-line CHANGELOG entry. Tests are written against a common `TestTree` that records calls (no Robolectric).
 
 ### Phase 0: Foundation
-- **Day 1: Project skeleton.** Gradle KMP project with version catalog, all targets, Kotlin 2.x, `kotlin-test`, `.editorconfig`, LICENSE and NOTICE, GitHub Actions CI that runs Android tests on Linux and iOS simulator tests on macOS. Empty `KMPLogger` placeholder class that compiles on every target.
+- **Day 1: Project skeleton.** Gradle KMP project with version catalog, all targets, Kotlin 2.x, `kotlin-test`, `.editorconfig`, LICENSE and NOTICE. Empty `KMPLogger` placeholder class that compiles on every target.
 - **Day 2: Priority constants and `Tree` skeleton.** `Priority` values 2..7 (VERBOSE, DEBUG, INFO, WARN, ERROR, ASSERT). Abstract `Tree` with only `log(priority, tag, message, t)`. Test: a subclass receives what is passed.
 
 ### Phase 1: Tree core
