@@ -2,6 +2,7 @@ package kmplogger
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class TreeTest {
   @Test
@@ -132,5 +133,48 @@ class TreeTest {
       ),
       tree.entries,
     )
+  }
+
+  @Test
+  fun isLoggableFiltersByPriority() {
+    val tree = object : TestTree() {
+      override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Priority.WARN
+    }
+
+    tree.debug { "d" }
+    tree.info { "i" }
+    tree.warn { "w" }
+    tree.error { "e" }
+
+    assertEquals(listOf("w", "e"), tree.entries.map { it.message })
+  }
+
+  @Test
+  fun isLoggableFiltersByTag() {
+    val tree = object : TestTree() {
+      override fun isLoggable(tag: String?, priority: Int): Boolean = tag != "Noisy"
+    }
+
+    tree.info("Noisy") { "a" }
+    tree.info("Quiet") { "b" }
+    tree.info { "c" }
+
+    assertEquals(listOf("b", "c"), tree.entries.map { it.message })
+  }
+
+  @Test
+  fun messageIsNotEvaluatedWhenFilteredOut() {
+    val tree = object : TestTree() {
+      override fun isLoggable(tag: String?, priority: Int): Boolean = false
+    }
+    var evaluated = false
+
+    tree.error(throwable = IllegalStateException()) {
+      evaluated = true
+      "never"
+    }
+
+    assertFalse(evaluated)
+    assertEquals(emptyList(), tree.entries)
   }
 }
