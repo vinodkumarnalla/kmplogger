@@ -14,7 +14,7 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.VERBOSE, tag, throwable, message)
+      log(Priority.VERBOSE, tag, throwable, message)
     }
 
     /** Logs a [Priority.DEBUG] message. [message] is only evaluated when it is logged. */
@@ -23,7 +23,7 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.DEBUG, tag, throwable, message)
+      log(Priority.DEBUG, tag, throwable, message)
     }
 
     /** Logs a [Priority.INFO] message. [message] is only evaluated when it is logged. */
@@ -32,7 +32,7 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.INFO, tag, throwable, message)
+      log(Priority.INFO, tag, throwable, message)
     }
 
     /** Logs a [Priority.WARN] message. [message] is only evaluated when it is logged. */
@@ -41,7 +41,7 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.WARN, tag, throwable, message)
+      log(Priority.WARN, tag, throwable, message)
     }
 
     /** Logs a [Priority.ERROR] message. [message] is only evaluated when it is logged. */
@@ -50,7 +50,7 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.ERROR, tag, throwable, message)
+      log(Priority.ERROR, tag, throwable, message)
     }
 
     /** Logs a [Priority.ASSERT] message, for conditions that should never happen. */
@@ -59,10 +59,19 @@ public class KMPLogger private constructor() {
       throwable: Throwable? = null,
       message: (() -> String)? = null,
     ) {
-      dispatch(Priority.ASSERT, tag, throwable, message)
+      log(Priority.ASSERT, tag, throwable, message)
     }
 
-    private fun dispatch(priority: Int, tag: String?, throwable: Throwable?, message: (() -> String)?) {
+    /**
+     * Logs at a [priority] chosen at runtime. The level functions delegate to this.
+     * See [Priority] for constants.
+     */
+    public fun log(
+      priority: Int,
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
       val text = message?.invoke().orEmpty()
       val body = when {
         throwable == null -> text

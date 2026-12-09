@@ -115,4 +115,22 @@ class TreeTest {
 
     assertEquals(emptyList(), tree.entries)
   }
+
+  @Test
+  fun logAtSpecifiedPriority() {
+    val tree = TestTree()
+    val e = IllegalStateException("boom")
+
+    tree.log(Priority.WARN, "Net") { "slow" }
+    tree.log(Priority.ERROR, throwable = e)
+    tree.log(Priority.INFO) { "" }
+
+    assertEquals(
+      listOf(
+        LogEntry(Priority.WARN, "Net", "slow", null),
+        LogEntry(Priority.ERROR, null, e.stackTraceToString(), e),
+      ),
+      tree.entries,
+    )
+  }
 }
