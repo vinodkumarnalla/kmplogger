@@ -72,4 +72,47 @@ class TreeTest {
       tree.entries,
     )
   }
+
+  @Test
+  fun messageWithThrowableAppendsStackTrace() {
+    val tree = TestTree()
+    val e = IllegalStateException("boom")
+
+    tree.error("Net", e) { "failed" }
+
+    assertEquals(
+      listOf(LogEntry(Priority.ERROR, "Net", "failed\n" + e.stackTraceToString(), e)),
+      tree.entries,
+    )
+  }
+
+  @Test
+  fun throwableOnlyLogsStackTrace() {
+    val tree = TestTree()
+    val e = IllegalStateException("boom")
+
+    tree.error(throwable = e)
+
+    assertEquals(listOf(LogEntry(Priority.ERROR, null, e.stackTraceToString(), e)), tree.entries)
+  }
+
+  @Test
+  fun emptyMessageWithThrowableLogsStackTrace() {
+    val tree = TestTree()
+    val e = IllegalStateException("boom")
+
+    tree.warn(throwable = e) { "" }
+
+    assertEquals(listOf(LogEntry(Priority.WARN, null, e.stackTraceToString(), e)), tree.entries)
+  }
+
+  @Test
+  fun noMessageAndNoThrowableIsSwallowed() {
+    val tree = TestTree()
+
+    tree.error()
+    tree.error { "" }
+
+    assertEquals(emptyList(), tree.entries)
+  }
 }
