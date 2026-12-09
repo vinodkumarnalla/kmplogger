@@ -5,6 +5,8 @@ public class KMPLogger private constructor() {
 
   /** A facade for handling logging calls. Install instances via `KMPLogger.plant()`. */
   public abstract class Tree {
+    private val explicitTag = ExplicitTag()
+
     // Level functions take an optional [throwable]. Its stack trace is appended to the message
     // after a newline, or logged alone when there is no message.
 
@@ -63,6 +65,15 @@ public class KMPLogger private constructor() {
     }
 
     /**
+     * Sets a tag for the next log call on this tree, then clears it. A tag passed to that call
+     * takes precedence, but the one-time tag is still cleared. Returns this tree for chaining.
+     */
+    public fun tag(tag: String): Tree {
+      explicitTag.set(tag)
+      return this
+    }
+
+    /**
      * Returns whether a call with this [tag] and [priority] should be logged. Override to filter.
      * When this returns `false`, the message lambda is not evaluated. Accepts every call by default.
      */
@@ -77,6 +88,17 @@ public class KMPLogger private constructor() {
       tag: String? = null,
       throwable: Throwable? = null,
       message: (() -> String)? = null,
+    ) {
+      // Always consume the one-time tag, even when the call passes its own.
+      val oneTimeTag = explicitTag.take()
+      logResolved(priority, tag ?: oneTimeTag, throwable, message)
+    }
+
+    private fun logResolved(
+      priority: Int,
+      tag: String?,
+      throwable: Throwable?,
+      message: (() -> String)?,
     ) {
       // Skip building the message when the tree filters this call out.
       if (!isLoggable(tag, priority)) return

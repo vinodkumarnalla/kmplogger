@@ -177,4 +177,36 @@ class TreeTest {
     assertFalse(evaluated)
     assertEquals(emptyList(), tree.entries)
   }
+
+  @Test
+  fun explicitTagAppliesToNextCallOnly() {
+    val tree = TestTree()
+
+    tree.tag("Once").info { "first" }
+    tree.info { "second" }
+
+    assertEquals(listOf("Once", null), tree.entries.map { it.tag })
+  }
+
+  @Test
+  fun callTagWinsButExplicitTagIsStillCleared() {
+    val tree = TestTree()
+
+    tree.tag("Once").info("Call") { "first" }
+    tree.info { "second" }
+
+    assertEquals(listOf("Call", null), tree.entries.map { it.tag })
+  }
+
+  @Test
+  fun explicitTagIsClearedWhenFilteredOut() {
+    val tree = object : TestTree() {
+      override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Priority.WARN
+    }
+
+    tree.tag("Once").debug { "filtered" }
+    tree.warn { "kept" }
+
+    assertEquals(listOf(null), tree.entries.map { it.tag })
+  }
 }
