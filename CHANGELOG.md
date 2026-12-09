@@ -9,3 +9,4 @@
 - Day 5: Public `log(priority, tag, throwable, message)` for a runtime priority. Level functions delegate to it.
 - Day 6: Overridable `isLoggable(tag, priority)`. The message lambda is not evaluated when it returns false.
 - Day 7: One-time `tag(String)` on `Tree`. It applies to the next call only. Thread-local on Android, atomic on iOS.
+- Day 8: Common printf-style formatter with `%s`, `%d`, `%%`, `%n`, width and the `-` and `0` flags.
