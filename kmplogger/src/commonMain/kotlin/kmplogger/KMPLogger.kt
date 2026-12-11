@@ -219,6 +219,12 @@ public class KMPLogger private constructor() {
       update { it + tree }
     }
 
+    /** Adds every tree in [trees], in order, as one atomic change. */
+    public fun plant(vararg trees: Tree) {
+      val added = trees.toList()
+      update { it + added }
+    }
+
     /**
      * Removes [tree] from the forest. Safe to call from any thread.
      *
@@ -243,6 +249,150 @@ public class KMPLogger private constructor() {
     /** The number of planted trees. */
     public val treeCount: Int
       get() = trees.load().size
+
+    /**
+     * Sets a one-time tag on every planted tree. Each tree applies it to its next call, then
+     * clears it. Returns this object for chaining.
+     */
+    public fun tag(tag: String): Loggers {
+      trees.load().forEach { it.tag(tag) }
+      return this
+    }
+
+    /** Logs at a [priority] chosen at runtime on every planted tree. */
+    public fun log(
+      priority: Int,
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.log(priority, tag, throwable, message) }
+    }
+
+    /** Logs at a [priority] chosen at runtime on every planted tree, formatting [format]. */
+    public fun log(
+      priority: Int,
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.log(priority, tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.VERBOSE] message on every planted tree. */
+    public fun verbose(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.verbose(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.VERBOSE] message on every planted tree. */
+    public fun verbose(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.verbose(tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.DEBUG] message on every planted tree. */
+    public fun debug(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.debug(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.DEBUG] message on every planted tree. */
+    public fun debug(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.debug(tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.INFO] message on every planted tree. */
+    public fun info(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.info(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.INFO] message on every planted tree. */
+    public fun info(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.info(tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.WARN] message on every planted tree. */
+    public fun warn(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.warn(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.WARN] message on every planted tree. */
+    public fun warn(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.warn(tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.ERROR] message on every planted tree. */
+    public fun error(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.error(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.ERROR] message on every planted tree. */
+    public fun error(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.error(tag, throwable, format, *args) }
+    }
+
+    /** Logs a [Priority.ASSERT] message on every planted tree. */
+    public fun assert(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      message: (() -> String)? = null,
+    ) {
+      trees.load().forEach { it.assert(tag, throwable, message) }
+    }
+
+    /** Logs a formatted [Priority.ASSERT] message on every planted tree. */
+    public fun assert(
+      tag: String? = null,
+      throwable: Throwable? = null,
+      format: String,
+      vararg args: Any?,
+    ) {
+      trees.load().forEach { it.assert(tag, throwable, format, *args) }
+    }
 
     private inline fun update(change: (List<Tree>) -> List<Tree>) {
       while (true) {
