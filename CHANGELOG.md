@@ -15,3 +15,4 @@
 - Day 11: Loggers basics: `plant`, `uproot`, `uprootAll`, `forest()` and `treeCount`. `uproot` throws if the tree is not planted.
 - Day 12: Thread-safe `plant`/`uproot` using a compare-and-set copy-on-write list. Readers get a consistent snapshot without locking.
 - Day 13: `KMPLogger` forwards every level function, `log` overload and `tag(String)` to all planted trees. Adds `plant(vararg)`. Each tree still filters with its own `isLoggable`.
+- Day 14: `asTree()` returns a `Tree` that forwards to all planted trees, without formatting twice. Planting it is rejected.

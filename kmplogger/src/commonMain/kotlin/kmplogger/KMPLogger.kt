@@ -205,6 +205,14 @@ public class KMPLogger private constructor() {
      * @param t Accompanying exception. May be `null`.
      */
     protected abstract fun log(priority: Int, tag: String?, message: String, t: Throwable?)
+
+    /**
+     * Hands an already formatted message to this tree, honouring its [isLoggable] filter. Used
+     * by [KMPLogger.asTree] to forward to planted trees without formatting twice.
+     */
+    internal fun dispatch(priority: Int, tag: String?, message: String, t: Throwable?) {
+      if (isLoggable(tag, priority)) log(priority, tag, message, t)
+    }
   }
 
   /** Static entry point for logging. Trees are planted here. */
@@ -214,13 +222,37 @@ public class KMPLogger private constructor() {
     // readers always see a consistent snapshot and writers never lose each other's updates.
     private val trees = AtomicReference<List<Tree>>(emptyList())
 
-    /** Adds [tree] to the forest. Safe to call from any thread. */
+    // A tree that forwards each call to every planted tree. Created once so it can be rejected
+    // by plant(), which prevents it from forwarding to itself forever.
+    private val facade = object : Tree() {
+      override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+        trees.load().forEach { it.dispatch(priority, tag, message, t) }
+      }
+    }
+
+    /**
+     * Returns a [Tree] that forwards every call to all planted trees. Use it to inject logging
+     * into code that takes a [Tree], or to swap it in tests. It cannot be planted.
+     */
+    public fun asTree(): Tree = facade
+
+    /**
+     * Adds [tree] to the forest. Safe to call from any thread.
+     *
+     * @throws IllegalArgumentException if [tree] is the one returned by [asTree].
+     */
     public fun plant(tree: Tree) {
+      require(tree !== facade) { "Cannot plant KMPLogger into itself." }
       update { it + tree }
     }
 
-    /** Adds every tree in [trees], in order, as one atomic change. */
+    /**
+     * Adds every tree in [trees], in order, as one atomic change.
+     *
+     * @throws IllegalArgumentException if one is the tree returned by [asTree]. Nothing is added.
+     */
     public fun plant(vararg trees: Tree) {
+      require(trees.none { it === facade }) { "Cannot plant KMPLogger into itself." }
       val added = trees.toList()
       update { it + added }
     }
