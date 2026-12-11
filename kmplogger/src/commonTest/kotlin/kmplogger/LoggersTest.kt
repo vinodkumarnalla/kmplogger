@@ -35,6 +35,14 @@ class LoggersTest {
   }
 
   @Test
+  fun plantVarargAddsAllInOrder() {
+    val a = TestTree()
+    val b = TestTree()
+    KMPLogger.plant(a, b)
+    assertEquals(listOf<KMPLogger.Tree>(a, b), KMPLogger.forest())
+  }
+
+  @Test
   fun forestReturnsCopy() {
     KMPLogger.plant(TestTree())
     val snapshot = KMPLogger.forest()
