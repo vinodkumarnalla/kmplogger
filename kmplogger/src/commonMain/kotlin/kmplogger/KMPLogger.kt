@@ -1,5 +1,8 @@
 package kmplogger
 
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+
 /** Logging for Kotlin Multiplatform. */
 public class KMPLogger private constructor() {
 
@@ -205,36 +208,47 @@ public class KMPLogger private constructor() {
   }
 
   /** Static entry point for logging. Trees are planted here. */
+  @OptIn(ExperimentalAtomicApi::class)
   public companion object Loggers {
-    // Replaced on every change, never mutated, so readers always see a consistent snapshot.
-    private var trees: List<Tree> = emptyList()
+    // The list is never mutated. Each change swaps in a new list with compare-and-set, so
+    // readers always see a consistent snapshot and writers never lose each other's updates.
+    private val trees = AtomicReference<List<Tree>>(emptyList())
 
-    /** Adds [tree] to the forest. */
+    /** Adds [tree] to the forest. Safe to call from any thread. */
     public fun plant(tree: Tree) {
-      trees = trees + tree
+      update { it + tree }
     }
 
     /**
-     * Removes [tree] from the forest.
+     * Removes [tree] from the forest. Safe to call from any thread.
      *
      * @throws IllegalArgumentException if [tree] is not planted.
      */
     public fun uproot(tree: Tree) {
-      val index = trees.indexOf(tree)
-      require(index >= 0) { "Cannot uproot tree which is not planted: $tree" }
-      trees = trees.toMutableList().apply { removeAt(index) }.toList()
+      update { current ->
+        val index = current.indexOf(tree)
+        require(index >= 0) { "Cannot uproot tree which is not planted: $tree" }
+        current.toMutableList().apply { removeAt(index) }.toList()
+      }
     }
 
     /** Removes every planted tree. */
     public fun uprootAll() {
-      trees = emptyList()
+      trees.store(emptyList())
     }
 
     /** Returns a read-only copy of the planted trees, in planting order. */
-    public fun forest(): List<Tree> = trees.toList()
+    public fun forest(): List<Tree> = trees.load().toList()
 
     /** The number of planted trees. */
     public val treeCount: Int
-      get() = trees.size
+      get() = trees.load().size
+
+    private inline fun update(change: (List<Tree>) -> List<Tree>) {
+      while (true) {
+        val current = trees.load()
+        if (trees.compareAndSet(current, change(current))) return
+      }
+    }
   }
 }
