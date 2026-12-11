@@ -13,3 +13,4 @@
 - Day 9: Format overloads `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting only runs when the call is loggable.
 - Day 10: Formatter adds `%f`, `%x`, `%X`, `%b`, `%c` and precision. Malformed formats and mismatched arguments never throw; the call logs the format followed by the arguments.
 - Day 11: Loggers basics: `plant`, `uproot`, `uprootAll`, `forest()` and `treeCount`. `uproot` throws if the tree is not planted.
+- Day 12: Thread-safe `plant`/`uproot` using a compare-and-set copy-on-write list. Readers get a consistent snapshot without locking.
