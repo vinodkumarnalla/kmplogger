@@ -16,8 +16,10 @@ KMPLogger is a Kotlin Multiplatform logging library. Package and module: `kmplog
 ## Environment
 - Git hosting is GitHub, account `vinodkumarnalla`, repo `vinodkumarnalla/kmplogger` (private). Use `gh`, not `glab`.
 - On this machine, `./gradlew` cannot download its distribution. Use the Homebrew `gradle` (same version, 9.9.3).
-- Xcode is not installed locally, and the project has no CI. iOS code is only compiled locally (`gradle :kmplogger:compileKotlinIosSimulatorArm64`), not tested.
-- Local test command: `gradle :kmplogger:testAndroidHostTest`.
+- Xcode is installed at `/Applications/Xcode.app`, but `xcode-select` points at the Command Line Tools. Prefix iOS Gradle tasks with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (not needed if the user has run `sudo xcode-select -s` on it). The project has no CI.
+- Local test commands, both run every day:
+  - Android: `gradle :kmplogger:testAndroidHostTest`
+  - iOS: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer gradle :kmplogger:iosSimulatorArm64Test`
 
 ## Code conventions
 - `explicitApi()` is on: every public declaration needs an explicit visibility and return type.
