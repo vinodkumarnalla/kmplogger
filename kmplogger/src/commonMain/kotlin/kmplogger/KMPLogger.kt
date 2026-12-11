@@ -205,7 +205,7 @@ public class KMPLogger private constructor() {
   }
 
   /** Static entry point for logging. Trees are planted here. */
-  public companion object Forest {
+  public companion object Loggers {
     // Replaced on every change, never mutated, so readers always see a consistent snapshot.
     private var trees: List<Tree> = emptyList()
 

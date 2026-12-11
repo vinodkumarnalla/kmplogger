@@ -6,12 +6,12 @@ KMPLogger is a Kotlin Multiplatform logging library. Package and module: `kmplog
 ## Daily workflow
 - The roadmap is `kmplogger-plan.md`. Work is done one day (one feature) at a time.
 - Find the next day from the last entry in `CHANGELOG.md`. Do only that day unless the user asks for more.
-- Each day: implement, add tests in `commonTest` (platform-only behaviour goes in `androidHostTest` or `iosTest`), run tests, add one line to `CHANGELOG.md`, commit as `Day N: <summary>`, and push.
+- Each day: implement, add tests in `commonTest` (platform-only behaviour goes in `androidHostTest` or `iosTest`), run tests, add one line to `CHANGELOG.md`, commit as `Day N: <summary>` on a branch `day-N-<slug>`, push the branch, and open a PR into `main` with `gh pr create`. Never push directly to `main`.
 - Reuse `TestTree` in `commonTest` for assertions on logged output.
 
 ## Naming and wording
 - Never mention any other logging library, its name, its author or its repository anywhere: code, comments, docs, commit messages, the GitHub repo description.
-- Use the project's own names: `KMPLogger`, `KMPLogger.Tree`, `KMPLogger.Forest`, `KMPLogger.DebugTree`, `Priority`.
+- Use the project's own names: `KMPLogger`, `KMPLogger.Tree`, `KMPLogger.Loggers`, `KMPLogger.DebugTree`, `Priority`.
 
 ## Environment
 - Git hosting is GitHub, account `vinodkumarnalla`, repo `vinodkumarnalla/kmplogger` (private). Use `gh`, not `glab`.

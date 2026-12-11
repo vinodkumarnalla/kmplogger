@@ -6,7 +6,7 @@ The library is named **KMPLogger**. Package: `kmplogger`. Artifact ID: `kmplogge
 
 | Area | File | Size | Notes |
 |---|---|---|---|
-| Public API (expect) | common API file | 111 lines | Already `expect class`. Only `Tree`, `Forest` and `tag/plant/uproot/uprootAll/forest/treeCount` are common. |
+| Public API (expect) | common API file | 111 lines | Already `expect class`. Only `Tree`, `Loggers` and `tag/plant/uproot/uprootAll/forest/treeCount` are common. |
 | Implementation | Android implementation file | 486 lines | All logic lives here and uses Android `Log`, `ThreadLocal`, `synchronized`, `String.format`, `StackTraceElement`, `Pattern`. |
 | Tests | ~37 Kotlin unit tests, 1 Java interop test | | Robolectric-based. |
 | Lint | Lint module (one detector, 933 lines; 1995 lines of tests) | | 8 Android Lint rules. |
@@ -30,10 +30,10 @@ The library is named **KMPLogger**. Package: `kmplogger`. Artifact ID: `kmplogge
 7. Stack trace string built manually (so `UnknownHostException` is not hidden).
 8. Per-tree thread-local explicit tag (`explicitTag`).
 
-**Forest (static facade)**
+**Loggers (static facade)**
 9. Forwards every logging method to all planted trees.
-10. `tag(String)` sets the explicit tag on every tree and returns the Forest.
-11. `plant(tree)` and `plant(vararg)`: reject planting Forest into itself, reject nulls (Java callers).
+10. `tag(String)` sets the explicit tag on every tree and returns Loggers.
+11. `plant(tree)` and `plant(vararg)`: reject planting Loggers into itself, reject nulls (Java callers).
 12. `uproot(tree)`: throws if the tree is not planted. `uprootAll()`.
 13. `forest()` returns an unmodifiable copy. `treeCount`.
 14. `asTree()` for injection and testing.

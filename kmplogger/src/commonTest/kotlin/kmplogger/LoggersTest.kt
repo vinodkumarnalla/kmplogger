@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class ForestTest {
+class LoggersTest {
   @AfterTest
   fun tearDown() {
     KMPLogger.uprootAll()
