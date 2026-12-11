@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>KMPLogger: end-to-end log flow</title>
+  <style>
+    body { font-family: -apple-system, Helvetica, sans-serif; margin: 24px; }
+    h1 { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <h1>KMPLogger: what happens when you log</h1>
+  <pre class="mermaid">
+flowchart TD
+  START(["App calls<br/>KMPLogger.info(tag) { message }"]) --> ENTRY{"Called on<br/>KMPLogger or asTree()?"}
+
+  ENTRY -->|"KMPLogger.info"| SNAP["Read planted tree list<br/>(atomic snapshot, no lock)"]
+  SNAP --> ANY{"Any trees planted?"}
+  ANY -->|"no"| END0(["Nothing happens"])
+  ANY -->|"yes"| EACH["For each planted tree"]
+  EACH --> LEVEL["Tree.info sets priority = INFO<br/>and calls Tree.log"]
+
+  ENTRY -->|"asTree().info"| LEVEL
+
+  LEVEL --> TAKE["Take one-time tag set by tag('X')<br/>and clear it"]
+  TAKE --> PICK["Tag = call tag, else one-time tag, else none"]
+  PICK --> FILTER{"isLoggable(tag, priority)?"}
+  FILTER -->|"no"| END1(["Stop. Message lambda never runs"])
+  FILTER -->|"yes"| KIND{"Message lambda or<br/>format + args?"}
+
+  KIND -->|"lambda"| RUN["Run the lambda"]
+  KIND -->|"format, no args"| ASIS["Use format as is"]
+  KIND -->|"format + args"| FMT["Format the string<br/>(on error: format + [args])"]
+
+  RUN --> THROW{"Throwable passed?"}
+  ASIS --> THROW
+  FMT --> THROW
+
+  THROW -->|"no"| TEXT["Text = message"]
+  THROW -->|"yes, with message"| BOTH["Text = message + newline + stack trace"]
+  THROW -->|"yes, no message"| TRACE["Text = stack trace"]
+
+  TEXT --> EMPTY{"Text empty?"}
+  BOTH --> EMPTY
+  TRACE --> EMPTY
+  EMPTY -->|"yes"| END2(["Stop. Nothing to log"])
+  EMPTY -->|"no"| WHO{"Which tree?"}
+
+  WHO -->|"DebugTree"| DEF["Tag = tag, else 'KMPLogger'"]
+  DEF --> PLAT{"platformLog:<br/>which platform?"}
+  PLAT -->|"Android"| AND(["Log.println to logcat"])
+  PLAT -->|"iOS"| IOS(["NSLog to system log"])
+
+  WHO -->|"your own Tree"| OWN(["Your log() writes anywhere<br/>(file, crash reporter, ...)"])
+
+  WHO -->|"asTree() facade"| FWD["For each planted tree:<br/>dispatch the finished text"]
+  FWD --> F2{"That tree's isLoggable?"}
+  F2 -->|"no"| END3(["Skip this tree"])
+  F2 -->|"yes"| WHO2["That tree's log()<br/>(DebugTree or your own)"]
+  WHO2 --> PLAT
+  WHO2 --> OWN
+
+  classDef stop fill:#fde2e2,stroke:#c0392b;
+  classDef out fill:#e2f5e2,stroke:#27ae60;
+  class END0,END1,END2,END3 stop;
+  class AND,IOS,OWN out;
+  </pre>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, flowchart: { curve: "basis" } });
+  </script>
+</body>
+</html>
