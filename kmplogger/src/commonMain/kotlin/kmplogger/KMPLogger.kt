@@ -215,6 +215,25 @@ public class KMPLogger private constructor() {
     }
   }
 
+  /**
+   * A tree that writes to the platform's logging system: logcat on Android, the system log on
+   * iOS. A call without a tag is written under [DEFAULT_TAG].
+   */
+  public open class DebugTree internal constructor(
+    private val output: (priority: Int, tag: String, message: String) -> Unit,
+  ) : Tree() {
+    public constructor() : this(::platformLog)
+
+    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+      output(priority, tag ?: DEFAULT_TAG, message)
+    }
+
+    public companion object {
+      /** Tag used when a call has none. */
+      public const val DEFAULT_TAG: String = "KMPLogger"
+    }
+  }
+
   /** Static entry point for logging. Trees are planted here. */
   @OptIn(ExperimentalAtomicApi::class)
   public companion object Loggers {
