@@ -205,5 +205,36 @@ public class KMPLogger private constructor() {
   }
 
   /** Static entry point for logging. Trees are planted here. */
-  public companion object Forest
+  public companion object Loggers {
+    // Replaced on every change, never mutated, so readers always see a consistent snapshot.
+    private var trees: List<Tree> = emptyList()
+
+    /** Adds [tree] to the forest. */
+    public fun plant(tree: Tree) {
+      trees = trees + tree
+    }
+
+    /**
+     * Removes [tree] from the forest.
+     *
+     * @throws IllegalArgumentException if [tree] is not planted.
+     */
+    public fun uproot(tree: Tree) {
+      val index = trees.indexOf(tree)
+      require(index >= 0) { "Cannot uproot tree which is not planted: $tree" }
+      trees = trees.toMutableList().apply { removeAt(index) }.toList()
+    }
+
+    /** Removes every planted tree. */
+    public fun uprootAll() {
+      trees = emptyList()
+    }
+
+    /** Returns a read-only copy of the planted trees, in planting order. */
+    public fun forest(): List<Tree> = trees.toList()
+
+    /** The number of planted trees. */
+    public val treeCount: Int
+      get() = trees.size
+  }
 }
