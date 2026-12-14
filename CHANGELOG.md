@@ -17,3 +17,4 @@
 - Day 13: `KMPLogger` forwards every level function, `log` overload and `tag(String)` to all planted trees. Adds `plant(vararg)`. Each tree still filters with its own `isLoggable`.
 - Day 14: `asTree()` returns a `Tree` that forwards to all planted trees, without formatting twice. Planting it is rejected.
 - Day 15: `internal expect fun platformLog` with Android (`Log.println`) and iOS (`NSLog`) actuals. Adds `KMPLogger.DebugTree`, which writes through it under a default tag. Tag inference comes later.
+- Day 16: Android output splits messages longer than 4000 characters at newlines, cutting single lines that are still too long.
