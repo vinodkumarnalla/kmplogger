@@ -21,3 +21,4 @@
 - Day 17: iOS output uses `os_log` through a small cinterop wrapper. Priorities map to debug, info, default, error and fault types, the tag is the category, and `AppleLogging.subsystem` sets the subsystem (default: bundle identifier).
 - Day 20: `DebugTree` tags calls that have no tag with the name of the calling class on Android. The tag is resolved before `isLoggable`, and through `KMPLogger` and `asTree()`. Without a caller it uses `DEFAULT_TAG`.
 - Day 21: Tag cleanup. Anonymous class suffixes (`Foo$1$2`) and lambda classes are removed from inferred tags, and `DebugTree.createStackElementTag(className)` can be overridden. Returning `null` uses `DEFAULT_TAG`.
+- Day 22: On Android before API 26, tags are cut to 23 characters before they reach `Log`. Newer versions keep the full tag.
