@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 (2026-12-15)
+
+First release.
+
 - Project skeleton for Android and iOS.
 - `Priority` constants and abstract `KMPLogger.Tree` with `log(priority, tag, message, t)`.
 - Level functions `verbose/debug/info/warn/error/assert` taking an optional `tag` and a lazy `message` lambda.

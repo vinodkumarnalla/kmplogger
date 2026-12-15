@@ -10,7 +10,7 @@ A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS 
 
 ## Installation
 
-Group: `io.github.vinodkumarnalla`, artifact: `kmplogger`. The library is not on Maven Central yet. Until the first release, run `gradle :kmplogger:publishToMavenLocal` and add `mavenLocal()` to your repositories.
+KMPLogger is on Maven Central as `io.github.vinodkumarnalla:kmplogger`. Add `mavenCentral()` to your repositories if it is not there already.
 
 ```kotlin
 // build.gradle.kts of a Kotlin Multiplatform module
