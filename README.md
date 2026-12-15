@@ -1,7 +1,100 @@
 # KMPLogger
 
-A small, extensible Kotlin Multiplatform logger. Targets: Android, iOS.
+A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS (`iosArm64`, `iosSimulatorArm64`, `iosX64`).
 
-Status: under construction.
+- Lazy messages: the message lambda only runs when a tree will log it.
+- Printf-style formatting that never throws.
+- Several trees at once, planted and removed at runtime, safe from any thread.
+- `DebugTree` writes to logcat on Android and to `os_log` on iOS, and tags calls with the calling class.
+- Usable from Java.
 
-License: Apache 2.0. See `LICENSE`.
+Group: `io.github.vinodkumarnalla`, artifact: `kmplogger`. The library is not published yet, so for now build it from source.
+
+## Usage
+
+Plant a tree once at startup, then log from anywhere:
+
+```kotlin
+import kmplogger.KMPLogger
+
+KMPLogger.plant(KMPLogger.DebugTree())
+
+KMPLogger.info { "User signed in" }
+KMPLogger.warn("Net") { "Retrying in ${delay}ms" }
+KMPLogger.error(throwable = e) { "Sync failed" }
+KMPLogger.debug("Net", null, "%s took %d ms", "sync", 42)
+```
+
+Levels are `verbose`, `debug`, `info`, `warn`, `error` and `assert`. Each takes an optional `tag`, an optional `throwable`, and either a message lambda or a format string with arguments. `KMPLogger.log(priority, ...)` takes the priority at runtime. Priority values are in `Priority` and match `android.util.Log`.
+
+When a throwable is given, its stack trace is appended to the message after a newline. A call with no message and no throwable logs nothing.
+
+### Tags
+
+- A tag passed to the call is used as is.
+- `KMPLogger.tag("Checkout").info { "..." }` sets a one-time tag for the next call on each planted tree.
+- With no tag, `DebugTree` uses the name of the calling class. Anonymous class and lambda suffixes are removed. Override `createStackElementTag(className)` to change this. If no class is found it uses `DebugTree.DEFAULT_TAG`.
+
+### Formatting
+
+Format strings support `%s %d %f %x %X %b %c %%` and `%n`, with width, precision, and the `-` and `0` flags. A malformed format or the wrong number of arguments never throws. The call logs the format followed by the arguments. With no arguments the format is logged as is, so `"100%"` is safe.
+
+### Custom trees
+
+```kotlin
+class CrashReportingTree : KMPLogger.Tree() {
+  override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Priority.WARN
+
+  override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+    CrashReporter.record(tag, message, t)
+  }
+}
+
+KMPLogger.plant(KMPLogger.DebugTree(), CrashReportingTree())
+```
+
+`isLoggable` runs before the message lambda, so filtered calls cost nothing. Use `KMPLogger.uproot(tree)` and `KMPLogger.uprootAll()` to remove trees, and `KMPLogger.forest()` and `KMPLogger.treeCount` to inspect them.
+
+`KMPLogger.asTree()` returns a `Tree` that forwards to every planted tree. Pass it to code that takes a `Tree`, or swap it in tests. It cannot be planted.
+
+### Java
+
+```java
+KMPLogger.plant(new KMPLogger.DebugTree());
+KMPLogger.info("Net", null, () -> "connected");
+KMPLogger.error("Net", null, "%s failed %d times", "sync", 3);
+```
+
+## Platform behaviour
+
+| | Android | iOS |
+|---|---|---|
+| Output | `Log.println` | `os_log` |
+| Priority mapping | Same values as `Log` | verbose and debug: debug, info: info, warn: default, error: error, assert: fault |
+| Tag | Log tag. Cut to 23 characters before API 26 | `os_log` category |
+| Long messages | Split at newlines, then every 4000 characters | Written as is |
+| One-time tag (`tag()`) | Per thread | Shared by all threads |
+| Tag from calling class | Real stack frames | Kotlin/Native stack frames. Needs debug symbols |
+
+On iOS the subsystem is `AppleLogging.subsystem`. When it is `null` the bundle identifier is used, or `kmplogger` if there is none.
+
+### Known limits
+
+- On iOS, release builds without debug symbols have no class names in stack frames. `DebugTree` then uses `DEFAULT_TAG`. Pass a tag explicitly if you need one.
+- On iOS, a call from a top-level function (not inside a class) gets no inferred tag.
+- Inferring the tag reads the call stack, which costs time on every untagged call. Pass a tag in hot paths.
+
+## Development
+
+```
+gradle :kmplogger:testAndroidHostTest
+gradle :kmplogger:iosSimulatorArm64Test    # needs Xcode
+gradle :kmplogger:checkLegacyAbi           # fails when the public API changed
+gradle :kmplogger:updateLegacyAbi          # accept an intended API change
+```
+
+See `docs/system-design.html` for the design.
+
+## License
+
+Apache 2.0. See `LICENSE`.
