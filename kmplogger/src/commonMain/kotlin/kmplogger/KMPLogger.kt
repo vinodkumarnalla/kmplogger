@@ -239,8 +239,15 @@ public class KMPLogger private constructor() {
 
     override fun inferTag(): String? {
       val className = firstCallerClass(callerClasses()) ?: return null
-      return className.substringAfterLast('.')
+      return createStackElementTag(className)
     }
+
+    /**
+     * Returns the tag for a call made from [className], the fully qualified name of the calling
+     * class. Override to change it. The default is the simple class name, without anonymous
+     * class and lambda suffixes. A `null` result leaves the call untagged.
+     */
+    protected open fun createStackElementTag(className: String): String? = defaultTag(className)
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
       output(priority, tag ?: DEFAULT_TAG, message)

@@ -47,4 +47,38 @@ class DebugTreeTagTest {
     filtering.debug { "hi" }
     assertEquals(listOf<String?>("DebugTreeTagTest"), seen)
   }
+
+  @Test
+  fun anonymousSuffixIsStripped() {
+    object {
+      fun run() = tree.debug { "hi" }
+    }.run()
+    // The numeric suffix goes. The enclosing function name stays, as in `Outer$method`.
+    assertEquals(listOf("DebugTreeTagTest\$anonymousSuffixIsStripped"), tags)
+  }
+
+  @Test
+  fun lambdaCallerIsStripped() {
+    val action = Runnable { tree.debug { "hi" } }
+    action.run()
+    assertEquals(listOf("DebugTreeTagTest"), tags)
+  }
+
+  @Test
+  fun debugTreeCanAlterCreatedTag() {
+    val altering = object : KMPLogger.DebugTree({ _, tag, _ -> tags += tag }) {
+      override fun createStackElementTag(className: String): String = "Custom:" + className.substringAfterLast('.')
+    }
+    altering.debug { "hi" }
+    assertEquals(listOf("Custom:DebugTreeTagTest"), tags)
+  }
+
+  @Test
+  fun nullFromCreateStackElementTagUsesDefault() {
+    val none = object : KMPLogger.DebugTree({ _, tag, _ -> tags += tag }) {
+      override fun createStackElementTag(className: String): String? = null
+    }
+    none.debug { "hi" }
+    assertEquals(listOf(KMPLogger.DebugTree.DEFAULT_TAG), tags)
+  }
 }
