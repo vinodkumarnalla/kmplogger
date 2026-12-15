@@ -13,8 +13,12 @@ import kotlin.math.pow
  * `%f` rounds half up and supports values below about 9e18 (above that, only whole numbers
  * are exact, so the digits are printed as is).
  *
+ * Width and precision are limited to [MAX_WIDTH], so a format such as `%2000000000s` cannot
+ * use up memory.
+ *
  * Throws [IllegalArgumentException] for malformed formats, unknown conversions, missing
- * arguments, and arguments of the wrong type. Extra arguments are ignored.
+ * arguments, arguments of the wrong type, and a width or precision above [MAX_WIDTH]. Extra
+ * arguments are ignored.
  */
 internal fun formatMessage(format: String, args: Array<out Any?>): String {
   val out = StringBuilder()
@@ -36,6 +40,8 @@ internal fun formatMessage(format: String, args: Array<out Any?>): String {
     var width = 0
     while (i < format.length && format[i].isAsciiDigit()) {
       width = width * 10 + (format[i] - '0')
+      // Checked per digit, so the value never overflows.
+      require(width <= MAX_WIDTH) { "Width above $MAX_WIDTH: $format" }
       i++
     }
     var precision = -1
@@ -45,6 +51,7 @@ internal fun formatMessage(format: String, args: Array<out Any?>): String {
       require(i < format.length && format[i].isAsciiDigit()) { "Missing precision: $format" }
       while (i < format.length && format[i].isAsciiDigit()) {
         precision = precision * 10 + (format[i] - '0')
+        require(precision <= MAX_WIDTH) { "Precision above $MAX_WIDTH: $format" }
         i++
       }
     }
@@ -94,15 +101,26 @@ internal fun formatMessage(format: String, args: Array<out Any?>): String {
   return out.toString()
 }
 
+/** Largest width or precision a format may use. */
+internal const val MAX_WIDTH: Int = 1000
+
 /**
- * Like [formatMessage], but never throws. When formatting fails, returns the format followed by
- * the arguments, for example `bad %q [1, 2]`, so the call is still logged.
+ * Like [formatMessage], but never throws an exception. When formatting fails, returns the format
+ * followed by the arguments, for example `bad %q [1, 2]`, so the call is still logged. This also
+ * covers an argument whose `toString()` throws. That argument is shown by its class name.
  */
 internal fun safeFormatMessage(format: String, args: Array<out Any?>): String =
   try {
     formatMessage(format, args)
-  } catch (e: IllegalArgumentException) {
-    format + " " + args.joinToString(", ", "[", "]")
+  } catch (e: Exception) {
+    format + " " + args.joinToString(", ", "[", "]") { safeToString(it) }
+  }
+
+private fun safeToString(arg: Any?): String =
+  try {
+    arg.toString()
+  } catch (e: Exception) {
+    "<${arg?.let { it::class.simpleName } ?: "null"}: toString() threw ${e::class.simpleName}>"
   }
 
 private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'
