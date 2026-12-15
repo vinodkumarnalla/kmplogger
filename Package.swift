@@ -13,8 +13,8 @@ let package = Package(
   targets: [
     .binaryTarget(
       name: "KMPLoggerKit",
-      url: "https://github.com/vinodkumarnalla/kmplogger/releases/download/v0.0.0/KMPLoggerKit.xcframework.zip",
-      checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+      url: "https://github.com/vinodkumarnalla/kmplogger/releases/download/v0.1.1/KMPLoggerKit.xcframework.zip",
+      checksum: "119fe2c4423fc78a7486dc275d8b8508f1968f4dd74e8e11a2899d62d14ff0fe"
     ),
   ]
 )
