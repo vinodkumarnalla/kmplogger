@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.2 (2026-12-15)
+
 - Formatter limits width and precision to 1000 and falls back to the format and arguments instead of running out of memory on a format such as `%2000000000s`. An argument whose `toString()` throws no longer escapes the format overloads.
 - README: privacy guidance for `DebugTree`.
 
