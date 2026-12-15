@@ -26,3 +26,4 @@
 - Java interop: `@JvmStatic` on the `KMPLogger` entry points and `@JvmOverloads` on the lambda overloads, with a Java test. Public API dumps in `kmplogger/api`, checked by `gradle :kmplogger:checkLegacyAbi`.
 - README with usage, platform behaviour and known limits.
 - Sample apps: Android in `sample/`, iOS in `sample-ios/` with `sample-shared/`.
+- Maven Central publishing setup for `io.github.vinodkumarnalla:kmplogger`, with POM metadata, sources and javadoc jars, and signing. Fixes the shared iOS source set not seeing the `os_log` bindings.

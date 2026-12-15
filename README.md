@@ -8,7 +8,21 @@ A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS 
 - `DebugTree` writes to logcat on Android and to `os_log` on iOS, and tags calls with the calling class.
 - Usable from Java.
 
-Group: `io.github.vinodkumarnalla`, artifact: `kmplogger`. The library is not published yet, so for now build it from source.
+## Installation
+
+Group: `io.github.vinodkumarnalla`, artifact: `kmplogger`. The library is not on Maven Central yet. Until the first release, run `gradle :kmplogger:publishToMavenLocal` and add `mavenLocal()` to your repositories.
+
+```kotlin
+// build.gradle.kts of a Kotlin Multiplatform module
+kotlin {
+  sourceSets {
+    commonMain.dependencies { implementation("io.github.vinodkumarnalla:kmplogger:0.1.0") }
+  }
+}
+
+// or in an Android-only module
+dependencies { implementation("io.github.vinodkumarnalla:kmplogger:0.1.0") }
+```
 
 ## Usage
 
@@ -101,6 +115,31 @@ gradle :kmplogger:updateLegacyAbi          # accept an intended API change
 ```
 
 See `docs/system-design.html` for the design.
+
+## Releasing
+
+Releases go to Maven Central through the Central Portal. One-time setup:
+
+1. Sign in at https://central.sonatype.com with the GitHub account. This verifies the `io.github.vinodkumarnalla` namespace.
+2. Generate a user token on the Account page.
+3. Create a GPG key and send the public key to `keyserver.ubuntu.com`.
+4. Add these to `~/.gradle/gradle.properties` (never to the repo):
+
+   ```
+   mavenCentralUsername=<token username>
+   mavenCentralPassword=<token password>
+   signingInMemoryKey=<output of gpg --export-secret-keys --armor KEY_ID, newlines as \n>
+   signingInMemoryKeyPassword=<key passphrase>
+   ```
+
+Each release:
+
+1. Set `VERSION_NAME` in `gradle.properties` and move the `Unreleased` changelog entries under that version.
+2. Run `gradle :kmplogger:publishToMavenLocal` and check `~/.m2/repository/io/github/vinodkumarnalla`.
+3. Run `gradle :kmplogger:publishAndReleaseToMavenCentral` on a Mac with Xcode, because the iOS targets need it. Use `publishToMavenCentral` instead to check the upload on central.sonatype.com before releasing it there.
+4. Tag the commit: `git tag v<version> && git push origin v<version>`.
+
+A published version can't be changed or removed.
 
 ## License
 
