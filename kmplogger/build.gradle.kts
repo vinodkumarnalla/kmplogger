@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.kotlin.multiplatform)
   alias(libs.plugins.android.kmp.library)
   alias(libs.plugins.maven.publish)
+  alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -76,6 +77,18 @@ mavenPublishing {
       url.set("https://github.com/vinodkumarnalla/kmplogger")
       connection.set("scm:git:https://github.com/vinodkumarnalla/kmplogger.git")
       developerConnection.set("scm:git:ssh://git@github.com/vinodkumarnalla/kmplogger.git")
+    }
+  }
+}
+
+// API reference: `gradle :kmplogger:dokkaGeneratePublicationHtml` writes kmplogger/build/dokka/html.
+dokka {
+  moduleName.set("KMPLogger")
+  dokkaSourceSets.configureEach {
+    sourceLink {
+      localDirectory.set(projectDir.resolve("src"))
+      remoteUrl("https://github.com/vinodkumarnalla/kmplogger/tree/main/kmplogger/src")
+      remoteLineSuffix.set("#L")
     }
   }
 }

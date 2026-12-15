@@ -8,6 +8,8 @@ A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS 
 - `DebugTree` writes to logcat on Android and to `os_log` on iOS, and tags calls with the calling class.
 - Usable from Java.
 
+API reference: https://vinodkumarnalla.github.io/kmplogger/
+
 ## Installation
 
 KMPLogger is on Maven Central as `io.github.vinodkumarnalla:kmplogger`. Add `mavenCentral()` to your repositories if it is not there already.
@@ -112,6 +114,7 @@ gradle :kmplogger:testAndroidHostTest
 gradle :kmplogger:iosSimulatorArm64Test    # needs Xcode
 gradle :kmplogger:checkLegacyAbi           # fails when the public API changed
 gradle :kmplogger:updateLegacyAbi          # accept an intended API change
+gradle :kmplogger:dokkaGeneratePublicationHtml   # API docs in kmplogger/build/dokka/html
 ```
 
 See `docs/system-design.html` for the design.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- API reference built with Dokka and published to GitHub Pages. The Maven javadoc jars now contain it.
+
 ## 0.1.0 (2026-12-15)
 
 First release.
