@@ -23,3 +23,4 @@
 - Tag cleanup. Anonymous class suffixes (`Foo$1$2`) and lambda classes are removed from inferred tags, and `DebugTree.createStackElementTag(className)` can be overridden. Returning `null` uses `DEFAULT_TAG`.
 - On Android before API 26, tags are cut to 23 characters before they reach `Log`. Newer versions keep the full tag.
 - `DebugTree` infers the calling class on iOS by reading Kotlin/Native stack frames. This needs debug symbols. Without them, or when no class is found, it uses `DEFAULT_TAG` and never throws.
+- Java interop: `@JvmStatic` on the `KMPLogger` entry points and `@JvmOverloads` on the lambda overloads, with a Java test. Public API dumps in `kmplogger/api`, checked by `gradle :kmplogger:checkLegacyAbi`.

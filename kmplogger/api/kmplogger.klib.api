@@ -1,0 +1,91 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <KMPLogger:kmplogger>
+final class kmplogger/KMPLogger { // kmplogger/KMPLogger|null[0]
+    abstract class Tree { // kmplogger/KMPLogger.Tree|null[0]
+        constructor <init>() // kmplogger/KMPLogger.Tree.<init>|<init>(){}[0]
+
+        abstract fun log(kotlin/Int, kotlin/String?, kotlin/String, kotlin/Throwable?) // kmplogger/KMPLogger.Tree.log|log(kotlin.Int;kotlin.String?;kotlin.String;kotlin.Throwable?){}[0]
+        final fun assert(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.assert|assert(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun assert(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.assert|assert(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun debug(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.debug|debug(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun debug(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.debug|debug(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun error(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.error|error(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun error(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.error|error(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun info(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.info|info(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun info(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.info|info(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun log(kotlin/Int, kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.log|log(kotlin.Int;kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun log(kotlin/Int, kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.log|log(kotlin.Int;kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun tag(kotlin/String): kmplogger/KMPLogger.Tree // kmplogger/KMPLogger.Tree.tag|tag(kotlin.String){}[0]
+        final fun verbose(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.verbose|verbose(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun verbose(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.verbose|verbose(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun warn(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Tree.warn|warn(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun warn(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Tree.warn|warn(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        open fun isLoggable(kotlin/String?, kotlin/Int): kotlin/Boolean // kmplogger/KMPLogger.Tree.isLoggable|isLoggable(kotlin.String?;kotlin.Int){}[0]
+    }
+
+    open class DebugTree : kmplogger/KMPLogger.Tree { // kmplogger/KMPLogger.DebugTree|null[0]
+        constructor <init>() // kmplogger/KMPLogger.DebugTree.<init>|<init>(){}[0]
+
+        open fun createStackElementTag(kotlin/String): kotlin/String? // kmplogger/KMPLogger.DebugTree.createStackElementTag|createStackElementTag(kotlin.String){}[0]
+        open fun log(kotlin/Int, kotlin/String?, kotlin/String, kotlin/Throwable?) // kmplogger/KMPLogger.DebugTree.log|log(kotlin.Int;kotlin.String?;kotlin.String;kotlin.Throwable?){}[0]
+
+        final object Companion { // kmplogger/KMPLogger.DebugTree.Companion|null[0]
+            final const val DEFAULT_TAG // kmplogger/KMPLogger.DebugTree.Companion.DEFAULT_TAG|{}DEFAULT_TAG[0]
+                final fun <get-DEFAULT_TAG>(): kotlin/String // kmplogger/KMPLogger.DebugTree.Companion.DEFAULT_TAG.<get-DEFAULT_TAG>|<get-DEFAULT_TAG>(){}[0]
+        }
+    }
+
+    final object Loggers { // kmplogger/KMPLogger.Loggers|null[0]
+        final val treeCount // kmplogger/KMPLogger.Loggers.treeCount|{}treeCount[0]
+            final fun <get-treeCount>(): kotlin/Int // kmplogger/KMPLogger.Loggers.treeCount.<get-treeCount>|<get-treeCount>(){}[0]
+
+        final fun asTree(): kmplogger/KMPLogger.Tree // kmplogger/KMPLogger.Loggers.asTree|asTree(){}[0]
+        final fun assert(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.assert|assert(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun assert(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.assert|assert(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun debug(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.debug|debug(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun debug(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.debug|debug(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun error(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.error|error(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun error(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.error|error(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun forest(): kotlin.collections/List<kmplogger/KMPLogger.Tree> // kmplogger/KMPLogger.Loggers.forest|forest(){}[0]
+        final fun info(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.info|info(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun info(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.info|info(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun log(kotlin/Int, kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.log|log(kotlin.Int;kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun log(kotlin/Int, kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.log|log(kotlin.Int;kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun plant(kmplogger/KMPLogger.Tree) // kmplogger/KMPLogger.Loggers.plant|plant(kmplogger.KMPLogger.Tree){}[0]
+        final fun plant(kotlin/Array<out kmplogger/KMPLogger.Tree>...) // kmplogger/KMPLogger.Loggers.plant|plant(kotlin.Array<out|kmplogger.KMPLogger.Tree>...){}[0]
+        final fun tag(kotlin/String): kmplogger/KMPLogger.Loggers // kmplogger/KMPLogger.Loggers.tag|tag(kotlin.String){}[0]
+        final fun uproot(kmplogger/KMPLogger.Tree) // kmplogger/KMPLogger.Loggers.uproot|uproot(kmplogger.KMPLogger.Tree){}[0]
+        final fun uprootAll() // kmplogger/KMPLogger.Loggers.uprootAll|uprootAll(){}[0]
+        final fun verbose(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.verbose|verbose(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun verbose(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.verbose|verbose(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+        final fun warn(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/Function0<kotlin/String>? = ...) // kmplogger/KMPLogger.Loggers.warn|warn(kotlin.String?;kotlin.Throwable?;kotlin.Function0<kotlin.String>?){}[0]
+        final fun warn(kotlin/String? = ..., kotlin/Throwable? = ..., kotlin/String, kotlin/Array<out kotlin/Any?>...) // kmplogger/KMPLogger.Loggers.warn|warn(kotlin.String?;kotlin.Throwable?;kotlin.String;kotlin.Array<out|kotlin.Any?>...){}[0]
+    }
+}
+
+final object kmplogger/AppleLogging { // kmplogger/AppleLogging|null[0]
+    final var subsystem // kmplogger/AppleLogging.subsystem|{}subsystem[0]
+        final fun <get-subsystem>(): kotlin/String? // kmplogger/AppleLogging.subsystem.<get-subsystem>|<get-subsystem>(){}[0]
+        final fun <set-subsystem>(kotlin/String?) // kmplogger/AppleLogging.subsystem.<set-subsystem>|<set-subsystem>(kotlin.String?){}[0]
+}
+
+final object kmplogger/Priority { // kmplogger/Priority|null[0]
+    final const val ASSERT // kmplogger/Priority.ASSERT|{}ASSERT[0]
+        final fun <get-ASSERT>(): kotlin/Int // kmplogger/Priority.ASSERT.<get-ASSERT>|<get-ASSERT>(){}[0]
+    final const val DEBUG // kmplogger/Priority.DEBUG|{}DEBUG[0]
+        final fun <get-DEBUG>(): kotlin/Int // kmplogger/Priority.DEBUG.<get-DEBUG>|<get-DEBUG>(){}[0]
+    final const val ERROR // kmplogger/Priority.ERROR|{}ERROR[0]
+        final fun <get-ERROR>(): kotlin/Int // kmplogger/Priority.ERROR.<get-ERROR>|<get-ERROR>(){}[0]
+    final const val INFO // kmplogger/Priority.INFO|{}INFO[0]
+        final fun <get-INFO>(): kotlin/Int // kmplogger/Priority.INFO.<get-INFO>|<get-INFO>(){}[0]
+    final const val VERBOSE // kmplogger/Priority.VERBOSE|{}VERBOSE[0]
+        final fun <get-VERBOSE>(): kotlin/Int // kmplogger/Priority.VERBOSE.<get-VERBOSE>|<get-VERBOSE>(){}[0]
+    final const val WARN // kmplogger/Priority.WARN|{}WARN[0]
+        final fun <get-WARN>(): kotlin/Int // kmplogger/Priority.WARN.<get-WARN>|<get-WARN>(){}[0]
+}
