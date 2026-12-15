@@ -1,6 +1,7 @@
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
   alias(libs.plugins.android.kmp.library)
+  alias(libs.plugins.maven.publish)
 }
 
 kotlin {
@@ -36,5 +37,45 @@ kotlin {
 
   sourceSets {
     commonTest.dependencies { implementation(libs.kotlin.test) }
+  }
+}
+
+// Publishing to Maven Central. Credentials and the signing key are read from
+// ~/.gradle/gradle.properties (or ORG_GRADLE_PROJECT_* environment variables), never from this repo:
+// mavenCentralUsername, mavenCentralPassword, signingInMemoryKey, signingInMemoryKeyPassword.
+mavenPublishing {
+  publishToMavenCentral()
+  // Only sign when a key is configured, so publishToMavenLocal works without one.
+  if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+    signAllPublications()
+  }
+
+  // Group and version come from GROUP and VERSION_NAME in gradle.properties. The artifact ID is
+  // the module name, `kmplogger`.
+
+  pom {
+    name.set("KMPLogger")
+    description.set("Small, extensible Kotlin Multiplatform logger for Android and iOS.")
+    inceptionYear.set("2026")
+    url.set("https://github.com/vinodkumarnalla/kmplogger")
+    licenses {
+      license {
+        name.set("The Apache License, Version 2.0")
+        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+        distribution.set("repo")
+      }
+    }
+    developers {
+      developer {
+        id.set("vinodkumarnalla")
+        name.set("Vinod Kumar Nalla")
+        url.set("https://github.com/vinodkumarnalla")
+      }
+    }
+    scm {
+      url.set("https://github.com/vinodkumarnalla/kmplogger")
+      connection.set("scm:git:https://github.com/vinodkumarnalla/kmplogger.git")
+      developerConnection.set("scm:git:ssh://git@github.com/vinodkumarnalla/kmplogger.git")
+    }
   }
 }
