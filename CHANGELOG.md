@@ -2,24 +2,24 @@
 
 ## Unreleased
 
-- Day 1: Project skeleton for Android and iOS.
-- Day 2: `Priority` constants and abstract `KMPLogger.Tree` with `log(priority, tag, message, t)`.
-- Day 3: Level functions `verbose/debug/info/warn/error/assert` taking an optional `tag` and a lazy `message` lambda.
-- Day 4: Throwable support. Level functions take an optional `throwable`, and `message` is optional. The stack trace is appended to the message, or logged alone.
-- Day 5: Public `log(priority, tag, throwable, message)` for a runtime priority. Level functions delegate to it.
-- Day 6: Overridable `isLoggable(tag, priority)`. The message lambda is not evaluated when it returns false.
-- Day 7: One-time `tag(String)` on `Tree`. It applies to the next call only. Thread-local on Android, atomic on iOS.
-- Day 8: Common printf-style formatter with `%s`, `%d`, `%%`, `%n`, width and the `-` and `0` flags.
-- Day 9: Format overloads `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting only runs when the call is loggable.
-- Day 10: Formatter adds `%f`, `%x`, `%X`, `%b`, `%c` and precision. Malformed formats and mismatched arguments never throw; the call logs the format followed by the arguments.
-- Day 11: Loggers basics: `plant`, `uproot`, `uprootAll`, `forest()` and `treeCount`. `uproot` throws if the tree is not planted.
-- Day 12: Thread-safe `plant`/`uproot` using a compare-and-set copy-on-write list. Readers get a consistent snapshot without locking.
-- Day 13: `KMPLogger` forwards every level function, `log` overload and `tag(String)` to all planted trees. Adds `plant(vararg)`. Each tree still filters with its own `isLoggable`.
-- Day 14: `asTree()` returns a `Tree` that forwards to all planted trees, without formatting twice. Planting it is rejected.
-- Day 15: `internal expect fun platformLog` with Android (`Log.println`) and iOS (`NSLog`) actuals. Adds `KMPLogger.DebugTree`, which writes through it under a default tag. Tag inference comes later.
-- Day 16: Android output splits messages longer than 4000 characters at newlines, cutting single lines that are still too long.
-- Day 17: iOS output uses `os_log` through a small cinterop wrapper. Priorities map to debug, info, default, error and fault types, the tag is the category, and `AppleLogging.subsystem` sets the subsystem (default: bundle identifier).
-- Day 20: `DebugTree` tags calls that have no tag with the name of the calling class on Android. The tag is resolved before `isLoggable`, and through `KMPLogger` and `asTree()`. Without a caller it uses `DEFAULT_TAG`.
-- Day 21: Tag cleanup. Anonymous class suffixes (`Foo$1$2`) and lambda classes are removed from inferred tags, and `DebugTree.createStackElementTag(className)` can be overridden. Returning `null` uses `DEFAULT_TAG`.
-- Day 22: On Android before API 26, tags are cut to 23 characters before they reach `Log`. Newer versions keep the full tag.
-- Day 23: `DebugTree` infers the calling class on iOS by reading Kotlin/Native stack frames. This needs debug symbols. Without them, or when no class is found, it uses `DEFAULT_TAG` and never throws.
+- Project skeleton for Android and iOS.
+- `Priority` constants and abstract `KMPLogger.Tree` with `log(priority, tag, message, t)`.
+- Level functions `verbose/debug/info/warn/error/assert` taking an optional `tag` and a lazy `message` lambda.
+- Throwable support. Level functions take an optional `throwable`, and `message` is optional. The stack trace is appended to the message, or logged alone.
+- Public `log(priority, tag, throwable, message)` for a runtime priority. Level functions delegate to it.
+- Overridable `isLoggable(tag, priority)`. The message lambda is not evaluated when it returns false.
+- One-time `tag(String)` on `Tree`. It applies to the next call only. Thread-local on Android, atomic on iOS.
+- Common printf-style formatter with `%s`, `%d`, `%%`, `%n`, width and the `-` and `0` flags.
+- Format overloads `level(tag, throwable, format, vararg args)` and `log(priority, tag, throwable, format, vararg args)`. Formatting only runs when the call is loggable.
+- Formatter adds `%f`, `%x`, `%X`, `%b`, `%c` and precision. Malformed formats and mismatched arguments never throw; the call logs the format followed by the arguments.
+- Loggers basics: `plant`, `uproot`, `uprootAll`, `forest()` and `treeCount`. `uproot` throws if the tree is not planted.
+- Thread-safe `plant`/`uproot` using a compare-and-set copy-on-write list. Readers get a consistent snapshot without locking.
+- `KMPLogger` forwards every level function, `log` overload and `tag(String)` to all planted trees. Adds `plant(vararg)`. Each tree still filters with its own `isLoggable`.
+- `asTree()` returns a `Tree` that forwards to all planted trees, without formatting twice. Planting it is rejected.
+- `internal expect fun platformLog` with Android (`Log.println`) and iOS (`NSLog`) actuals. Adds `KMPLogger.DebugTree`, which writes through it under a default tag.
+- Android output splits messages longer than 4000 characters at newlines, cutting single lines that are still too long.
+- iOS output uses `os_log` through a small cinterop wrapper. Priorities map to debug, info, default, error and fault types, the tag is the category, and `AppleLogging.subsystem` sets the subsystem (default: bundle identifier).
+- `DebugTree` tags calls that have no tag with the name of the calling class on Android. The tag is resolved before `isLoggable`, and through `KMPLogger` and `asTree()`. Without a caller it uses `DEFAULT_TAG`.
+- Tag cleanup. Anonymous class suffixes (`Foo$1$2`) and lambda classes are removed from inferred tags, and `DebugTree.createStackElementTag(className)` can be overridden. Returning `null` uses `DEFAULT_TAG`.
+- On Android before API 26, tags are cut to 23 characters before they reach `Log`. Newer versions keep the full tag.
+- `DebugTree` infers the calling class on iOS by reading Kotlin/Native stack frames. This needs debug symbols. Without them, or when no class is found, it uses `DEFAULT_TAG` and never throws.
