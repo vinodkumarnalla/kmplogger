@@ -1,0 +1,13 @@
+package = kmplogger.oslog
+headers = os/log.h
+---
+#include <os/log.h>
+
+// os_log_with_type is a macro, so Kotlin cannot call it directly. This wrapper keeps the
+// format string constant and passes the message as a public argument so it is not redacted.
+// os_log_create returns a cached object for a repeated subsystem and category.
+static inline void kmplogger_os_log(
+    const char *subsystem, const char *category, uint8_t type, const char *message) {
+  os_log_t log = os_log_create(subsystem, category);
+  os_log_with_type(log, (os_log_type_t)type, "%{public}s", message);
+}
