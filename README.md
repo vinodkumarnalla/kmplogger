@@ -26,6 +26,20 @@ kotlin {
 dependencies { implementation("io.github.vinodkumarnalla:kmplogger:0.1.0") }
 ```
 
+### Swift Package Manager
+
+For iOS apps that don't use Gradle. Requires iOS 15 or later.
+
+In Xcode choose **File > Add Package Dependencies**, enter `https://github.com/vinodkumarnalla/kmplogger` and pick a version. Or, in `Package.swift`:
+
+```swift
+.package(url: "https://github.com/vinodkumarnalla/kmplogger", from: "0.1.1"),
+// in your target:
+.product(name: "KMPLoggerKit", package: "kmplogger"),
+```
+
+Swift Package Manager support starts with 0.1.1. Version 0.1.0 is only on Maven Central.
+
 ## Usage
 
 Plant a tree once at startup, then log from anywhere:
@@ -81,6 +95,22 @@ KMPLogger.info("Net", null, () -> "connected");
 KMPLogger.error("Net", null, "%s failed %d times", "sync", 3);
 ```
 
+### Swift
+
+The Kotlin API is used from Swift through `KMPLogger.companion`. Kotlin default arguments are not available in Swift, so pass `nil` for the ones you don't need:
+
+```swift
+import KMPLoggerKit
+
+KMPLogger.companion.plant(tree: KMPLogger.DebugTree())
+AppleLogging.shared.subsystem = "com.example.app"
+
+KMPLogger.companion.info(tag: "Net", throwable: nil, message: { "connected" })
+KMPLogger.companion.tag(tag: "Checkout").warn(tag: nil, throwable: nil, message: { "retrying" })
+```
+
+A custom tree subclasses `KMPLogger.Tree` and overrides `log(priority:tag:message:t:)`, and optionally `isLoggable(tag:priority:)`. Format overloads take a `KotlinArray`, so string interpolation in the message closure is simpler from Swift.
+
 ## Platform behaviour
 
 | | Android | iOS |
@@ -115,6 +145,7 @@ gradle :kmplogger:iosSimulatorArm64Test    # needs Xcode
 gradle :kmplogger:checkLegacyAbi           # fails when the public API changed
 gradle :kmplogger:updateLegacyAbi          # accept an intended API change
 gradle :kmplogger:dokkaGeneratePublicationHtml   # API docs in kmplogger/build/dokka/html
+scripts/build-xcframework.sh gradle          # XCFramework zip for Swift Package Manager, prints its checksum
 ```
 
 See `docs/system-design.html` for the design.

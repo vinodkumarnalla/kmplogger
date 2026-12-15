@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
   alias(libs.plugins.android.kmp.library)
@@ -24,9 +26,16 @@ kotlin {
     withHostTest {}
   }
 
-  iosX64()
-  iosArm64()
-  iosSimulatorArm64()
+  // XCFramework for Swift Package Manager:
+  // `gradle :kmplogger:assembleKMPLoggerKitReleaseXCFramework`.
+  val xcFramework = XCFramework("KMPLoggerKit")
+  listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
+    target.binaries.framework {
+      baseName = "KMPLoggerKit"
+      isStatic = true
+      xcFramework.add(this)
+    }
+  }
 
   targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
     if (konanTarget.family.isAppleFamily) {

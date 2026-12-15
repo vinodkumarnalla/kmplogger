@@ -8,3 +8,5 @@ local.properties
 .kiro/
 sample-ios/SampleApp.xcodeproj/
 sample-ios/build/
+.build/
+.swiftpm/
