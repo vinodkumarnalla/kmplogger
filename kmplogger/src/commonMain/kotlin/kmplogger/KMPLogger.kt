@@ -2,6 +2,8 @@ package kmplogger
 
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.jvm.JvmOverloads
+import kotlin.jvm.JvmStatic
 
 /** Logging for Kotlin Multiplatform. */
 public class KMPLogger private constructor() {
@@ -14,6 +16,7 @@ public class KMPLogger private constructor() {
     // after a newline, or logged alone when there is no message.
 
     /** Logs a [Priority.VERBOSE] message. [message] is only evaluated when it is logged. */
+    @JvmOverloads
     public fun verbose(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -23,6 +26,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.DEBUG] message. [message] is only evaluated when it is logged. */
+    @JvmOverloads
     public fun debug(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -32,6 +36,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.INFO] message. [message] is only evaluated when it is logged. */
+    @JvmOverloads
     public fun info(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -41,6 +46,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.WARN] message. [message] is only evaluated when it is logged. */
+    @JvmOverloads
     public fun warn(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -50,6 +56,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.ERROR] message. [message] is only evaluated when it is logged. */
+    @JvmOverloads
     public fun error(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -59,6 +66,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.ASSERT] message, for conditions that should never happen. */
+    @JvmOverloads
     public fun assert(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -146,6 +154,7 @@ public class KMPLogger private constructor() {
      * Logs at a [priority] chosen at runtime. The level functions delegate to this.
      * See [Priority] for constants.
      */
+    @JvmOverloads
     public fun log(
       priority: Int,
       tag: String? = null,
@@ -278,6 +287,7 @@ public class KMPLogger private constructor() {
      * Returns a [Tree] that forwards every call to all planted trees. Use it to inject logging
      * into code that takes a [Tree], or to swap it in tests. It cannot be planted.
      */
+    @JvmStatic
     public fun asTree(): Tree = facade
 
     /**
@@ -285,6 +295,7 @@ public class KMPLogger private constructor() {
      *
      * @throws IllegalArgumentException if [tree] is the one returned by [asTree].
      */
+    @JvmStatic
     public fun plant(tree: Tree) {
       require(tree !== facade) { "Cannot plant KMPLogger into itself." }
       update { it + tree }
@@ -295,6 +306,7 @@ public class KMPLogger private constructor() {
      *
      * @throws IllegalArgumentException if one is the tree returned by [asTree]. Nothing is added.
      */
+    @JvmStatic
     public fun plant(vararg trees: Tree) {
       require(trees.none { it === facade }) { "Cannot plant KMPLogger into itself." }
       val added = trees.toList()
@@ -306,6 +318,7 @@ public class KMPLogger private constructor() {
      *
      * @throws IllegalArgumentException if [tree] is not planted.
      */
+    @JvmStatic
     public fun uproot(tree: Tree) {
       update { current ->
         val index = current.indexOf(tree)
@@ -315,27 +328,32 @@ public class KMPLogger private constructor() {
     }
 
     /** Removes every planted tree. */
+    @JvmStatic
     public fun uprootAll() {
       trees.store(emptyList())
     }
 
     /** Returns a read-only copy of the planted trees, in planting order. */
+    @JvmStatic
     public fun forest(): List<Tree> = trees.load().toList()
 
     /** The number of planted trees. */
     public val treeCount: Int
-      get() = trees.load().size
+      @JvmStatic get() = trees.load().size
 
     /**
      * Sets a one-time tag on every planted tree. Each tree applies it to its next call, then
      * clears it. Returns this object for chaining.
      */
+    @JvmStatic
     public fun tag(tag: String): Loggers {
       trees.load().forEach { it.tag(tag) }
       return this
     }
 
     /** Logs at a [priority] chosen at runtime on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun log(
       priority: Int,
       tag: String? = null,
@@ -346,6 +364,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs at a [priority] chosen at runtime on every planted tree, formatting [format]. */
+    @JvmStatic
     public fun log(
       priority: Int,
       tag: String? = null,
@@ -357,6 +376,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.VERBOSE] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun verbose(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -366,6 +387,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.VERBOSE] message on every planted tree. */
+    @JvmStatic
     public fun verbose(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -376,6 +398,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.DEBUG] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun debug(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -385,6 +409,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.DEBUG] message on every planted tree. */
+    @JvmStatic
     public fun debug(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -395,6 +420,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.INFO] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun info(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -404,6 +431,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.INFO] message on every planted tree. */
+    @JvmStatic
     public fun info(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -414,6 +442,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.WARN] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun warn(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -423,6 +453,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.WARN] message on every planted tree. */
+    @JvmStatic
     public fun warn(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -433,6 +464,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.ERROR] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun error(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -442,6 +475,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.ERROR] message on every planted tree. */
+    @JvmStatic
     public fun error(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -452,6 +486,8 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a [Priority.ASSERT] message on every planted tree. */
+    @JvmOverloads
+    @JvmStatic
     public fun assert(
       tag: String? = null,
       throwable: Throwable? = null,
@@ -461,6 +497,7 @@ public class KMPLogger private constructor() {
     }
 
     /** Logs a formatted [Priority.ASSERT] message on every planted tree. */
+    @JvmStatic
     public fun assert(
       tag: String? = null,
       throwable: Throwable? = null,

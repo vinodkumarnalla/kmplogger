@@ -5,12 +5,19 @@ plugins {
 
 kotlin {
   explicitApi()
+
+  // Public API dump in `kmplogger/api`. `gradle :kmplogger:checkLegacyAbi` fails on changes.
+  @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+  abiValidation {
+  }
   compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 
   androidLibrary {
     namespace = "kmplogger"
     compileSdk = libs.versions.compileSdk.get().toInt()
     minSdk = libs.versions.minSdk.get().toInt()
+
+    withJava()
 
     withHostTest {}
   }

@@ -1,0 +1,183 @@
+public final class kmplogger/KMPLogger {
+	public static final field Loggers Lkmplogger/KMPLogger$Loggers;
+	public static final fun asTree ()Lkmplogger/KMPLogger$Tree;
+	public static final fun assert ()V
+	public static final fun assert (Ljava/lang/String;)V
+	public static final fun assert (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun debug ()V
+	public static final fun debug (Ljava/lang/String;)V
+	public static final fun debug (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun error ()V
+	public static final fun error (Ljava/lang/String;)V
+	public static final fun error (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun error (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun error (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun forest ()Ljava/util/List;
+	public static final fun getTreeCount ()I
+	public static final fun info ()V
+	public static final fun info (Ljava/lang/String;)V
+	public static final fun info (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun info (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun info (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun log (I)V
+	public static final fun log (ILjava/lang/String;)V
+	public static final fun log (ILjava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun log (ILjava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun log (ILjava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun plant (Lkmplogger/KMPLogger$Tree;)V
+	public static final fun plant ([Lkmplogger/KMPLogger$Tree;)V
+	public static final fun tag (Ljava/lang/String;)Lkmplogger/KMPLogger$Loggers;
+	public static final fun uproot (Lkmplogger/KMPLogger$Tree;)V
+	public static final fun uprootAll ()V
+	public static final fun verbose ()V
+	public static final fun verbose (Ljava/lang/String;)V
+	public static final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static final fun warn ()V
+	public static final fun warn (Ljava/lang/String;)V
+	public static final fun warn (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+}
+
+public class kmplogger/KMPLogger$DebugTree : kmplogger/KMPLogger$Tree {
+	public static final field Companion Lkmplogger/KMPLogger$DebugTree$Companion;
+	public static final field DEFAULT_TAG Ljava/lang/String;
+	protected fun createStackElementTag (Ljava/lang/String;)Ljava/lang/String;
+	protected fun log (ILjava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+}
+
+public final class kmplogger/KMPLogger$DebugTree$Companion {
+}
+
+public final class kmplogger/KMPLogger$Loggers {
+	public final fun asTree ()Lkmplogger/KMPLogger$Tree;
+	public final fun assert ()V
+	public final fun assert (Ljava/lang/String;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun assert$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun assert$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun debug ()V
+	public final fun debug (Ljava/lang/String;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun debug$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun debug$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun error ()V
+	public final fun error (Ljava/lang/String;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun error$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun error$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun forest ()Ljava/util/List;
+	public final fun getTreeCount ()I
+	public final fun info ()V
+	public final fun info (Ljava/lang/String;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun info$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun info$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun log (I)V
+	public final fun log (ILjava/lang/String;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun log$default (Lkmplogger/KMPLogger$Loggers;ILjava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun log$default (Lkmplogger/KMPLogger$Loggers;ILjava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun plant (Lkmplogger/KMPLogger$Tree;)V
+	public final fun plant ([Lkmplogger/KMPLogger$Tree;)V
+	public final fun tag (Ljava/lang/String;)Lkmplogger/KMPLogger$Loggers;
+	public final fun uproot (Lkmplogger/KMPLogger$Tree;)V
+	public final fun uprootAll ()V
+	public final fun verbose ()V
+	public final fun verbose (Ljava/lang/String;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun verbose$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun verbose$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun warn ()V
+	public final fun warn (Ljava/lang/String;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun warn$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun warn$default (Lkmplogger/KMPLogger$Loggers;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+}
+
+public abstract class kmplogger/KMPLogger$Tree {
+	public fun <init> ()V
+	public final fun assert ()V
+	public final fun assert (Ljava/lang/String;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun assert (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun assert$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun assert$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun debug ()V
+	public final fun debug (Ljava/lang/String;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun debug (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun debug$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun debug$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun error ()V
+	public final fun error (Ljava/lang/String;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun error (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun error$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun error$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun info ()V
+	public final fun info (Ljava/lang/String;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun info (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun info$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun info$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public fun isLoggable (Ljava/lang/String;I)Z
+	public final fun log (I)V
+	public final fun log (ILjava/lang/String;)V
+	protected abstract fun log (ILjava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun log (ILjava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun log$default (Lkmplogger/KMPLogger$Tree;ILjava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun log$default (Lkmplogger/KMPLogger$Tree;ILjava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun tag (Ljava/lang/String;)Lkmplogger/KMPLogger$Tree;
+	public final fun verbose ()V
+	public final fun verbose (Ljava/lang/String;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun verbose (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun verbose$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun verbose$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun warn ()V
+	public final fun warn (Ljava/lang/String;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun warn (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun warn$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;ILjava/lang/Object;)V
+	public static synthetic fun warn$default (Lkmplogger/KMPLogger$Tree;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+}
+
+public final class kmplogger/Priority {
+	public static final field ASSERT I
+	public static final field DEBUG I
+	public static final field ERROR I
+	public static final field INFO I
+	public static final field INSTANCE Lkmplogger/Priority;
+	public static final field VERBOSE I
+	public static final field WARN I
+}
+
