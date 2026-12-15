@@ -67,7 +67,7 @@ When a throwable is given, its stack trace is appended to the message after a ne
 
 ### Formatting
 
-Format strings support `%s %d %f %x %X %b %c %%` and `%n`, with width, precision, and the `-` and `0` flags. A malformed format or the wrong number of arguments never throws. The call logs the format followed by the arguments. With no arguments the format is logged as is, so `"100%"` is safe.
+Format strings support `%s %d %f %x %X %b %c %%` and `%n`, with width, precision, and the `-` and `0` flags. A malformed format, the wrong number of arguments, a width or precision above 1000, or an argument whose `toString()` throws never throws. The call logs the format followed by the arguments. With no arguments the format is logged as is, so `"100%"` is safe.
 
 ### Custom trees
 
@@ -123,6 +123,14 @@ A custom tree subclasses `KMPLogger.Tree` and overrides `log(priority:tag:messag
 | Tag from calling class | Real stack frames | Kotlin/Native stack frames. Needs debug symbols |
 
 On iOS the subsystem is `AppleLogging.subsystem`. When it is `null` the bundle identifier is used, or `kmplogger` if there is none.
+
+### Privacy
+
+`DebugTree` writes every message in full. On iOS messages are marked public, so they are not redacted in Console.app or in diagnostic reports. On Android anyone with `adb` access can read logcat. Other apps can't read either log.
+
+- Plant `DebugTree` only in debug builds. In release builds, plant a tree that filters with `isLoggable` or sends only what you need to a crash reporter.
+- Don't log passwords, tokens, or personal data at any level.
+- Pass untrusted text as an argument or inside the message lambda, never as the format string.
 
 ### Known limits
 

@@ -139,4 +139,42 @@ class FormatterTest {
     assertEquals("%s %s [a]", safeFormatMessage("%s %s", arrayOf("a")))
     assertEquals("ok 1", safeFormatMessage("ok %d", arrayOf(1)))
   }
+
+  @Test
+  fun widthAndPrecisionUpToTheLimitWork() {
+    assertEquals(MAX_WIDTH, fmt("%${MAX_WIDTH}s", "x").length)
+    assertEquals(MAX_WIDTH + 2, fmt("%.${MAX_WIDTH}f", 1.5).length)
+  }
+
+  @Test
+  fun hugeWidthOrPrecisionFails() {
+    assertFailsWith<IllegalArgumentException> { fmt("%${MAX_WIDTH + 1}s", "x") }
+    assertFailsWith<IllegalArgumentException> { fmt("%2000000000s", "x") }
+    // Larger than Int.MAX_VALUE: must fail without wrapping around.
+    assertFailsWith<IllegalArgumentException> { fmt("%99999999999d", 1) }
+    assertFailsWith<IllegalArgumentException> { fmt("%.2000000000f", 1.5) }
+  }
+
+  @Test
+  fun hugeWidthFallsBackInsteadOfAllocating() {
+    assertEquals("%2000000000s [x]", safeFormatMessage("%2000000000s", arrayOf("x")))
+  }
+
+  @Test
+  fun throwingToStringFallsBack() {
+    val bad = object {
+      override fun toString(): String = throw IllegalStateException("boom")
+    }
+    val text = safeFormatMessage("value %s", arrayOf(bad, 2))
+    assertEquals(true, text.startsWith("value %s ["), text)
+    assertEquals(true, "toString() threw IllegalStateException" in text, text)
+    assertEquals(true, text.endsWith(", 2]"), text)
+  }
+
+  @Test
+  fun treeLogsHugeWidthWithoutCrashing() {
+    val tree = TestTree()
+    tree.info(null, null, "%2000000000s", "x")
+    assertEquals("%2000000000s [x]", tree.entries.single().message)
+  }
 }
