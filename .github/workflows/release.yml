@@ -1,0 +1,100 @@
+# Releases the version in gradle.properties (VERSION_NAME):
+# runs the tests, uploads to Maven Central, builds the XCFramework for Swift Package Manager,
+# tags v<version> with a Package.swift that points at it, and creates the GitHub release.
+#
+# Start it from the Actions tab: "Release" > "Run workflow" on main.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_to_central:
+        description: "Release on Maven Central automatically. If off, click Publish on central.sonatype.com."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    environment: release
+    timeout-minutes: 60
+    env:
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(sed -n 's/^VERSION_NAME=//p' gradle.properties)
+          if [ -z "$VERSION" ]; then echo "VERSION_NAME missing in gradle.properties"; exit 1; fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "Tag v$VERSION already exists. Bump VERSION_NAME first."; exit 1
+          fi
+          if ! grep -q "^## $VERSION" CHANGELOG.md; then
+            echo "CHANGELOG.md has no '## $VERSION' section."; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test
+        run: ./gradlew :kmplogger:testAndroidHostTest :kmplogger:iosSimulatorArm64Test :kmplogger:checkLegacyAbi
+
+      - name: Upload to Maven Central
+        run: |
+          if [ "${{ inputs.release_to_central }}" = "true" ]; then
+            ./gradlew :kmplogger:publishAndReleaseToMavenCentral
+          else
+            ./gradlew :kmplogger:publishToMavenCentral
+          fi
+
+      - name: Build XCFramework
+        id: xcframework
+        run: echo "checksum=$(scripts/build-xcframework.sh | tail -1)" >> "$GITHUB_OUTPUT"
+
+      # The tag gets its own commit with the real URL and checksum in Package.swift. The commit
+      # is not on main, so main stays protected and Swift Package Manager still finds it by tag.
+      - name: Tag release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CHECKSUM: ${{ steps.xcframework.outputs.checksum }}
+        run: |
+          scripts/update-package-swift.sh "$VERSION" "$CHECKSUM"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Release $VERSION" Package.swift
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="## $VERSION" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "Gradle: \`implementation(\"io.github.vinodkumarnalla:kmplogger:$VERSION\")\`"
+            echo
+            echo "Swift Package Manager: \`.package(url: \"https://github.com/vinodkumarnalla/kmplogger\", exact: \"$VERSION\")\`"
+          } >> notes.md
+          gh release create "v$VERSION" build/spm/KMPLoggerKit.xcframework.zip \
+            --title "$VERSION" --notes-file notes.md --verify-tag
