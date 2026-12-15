@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release workflow: tests, Maven Central upload, Swift package tag and GitHub release from one manual run.
+- Swift Package Manager support: `KMPLoggerKit` XCFramework for iOS 15 and later, with `Package.swift` and packaging scripts.
 - API reference built with Dokka and published to GitHub Pages. The Maven javadoc jars now contain it.
 
 ## 0.1.0 (2026-12-15)

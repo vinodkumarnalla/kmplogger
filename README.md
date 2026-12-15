@@ -26,6 +26,20 @@ kotlin {
 dependencies { implementation("io.github.vinodkumarnalla:kmplogger:0.1.0") }
 ```
 
+### Swift Package Manager
+
+For iOS apps that don't use Gradle. Requires iOS 15 or later.
+
+In Xcode choose **File > Add Package Dependencies**, enter `https://github.com/vinodkumarnalla/kmplogger` and pick a version. Or, in `Package.swift`:
+
+```swift
+.package(url: "https://github.com/vinodkumarnalla/kmplogger", from: "0.1.1"),
+// in your target:
+.product(name: "KMPLoggerKit", package: "kmplogger"),
+```
+
+Swift Package Manager support starts with 0.1.1. Version 0.1.0 is only on Maven Central.
+
 ## Usage
 
 Plant a tree once at startup, then log from anywhere:
@@ -81,6 +95,22 @@ KMPLogger.info("Net", null, () -> "connected");
 KMPLogger.error("Net", null, "%s failed %d times", "sync", 3);
 ```
 
+### Swift
+
+The Kotlin API is used from Swift through `KMPLogger.companion`. Kotlin default arguments are not available in Swift, so pass `nil` for the ones you don't need:
+
+```swift
+import KMPLoggerKit
+
+KMPLogger.companion.plant(tree: KMPLogger.DebugTree())
+AppleLogging.shared.subsystem = "com.example.app"
+
+KMPLogger.companion.info(tag: "Net", throwable: nil, message: { "connected" })
+KMPLogger.companion.tag(tag: "Checkout").warn(tag: nil, throwable: nil, message: { "retrying" })
+```
+
+A custom tree subclasses `KMPLogger.Tree` and overrides `log(priority:tag:message:t:)`, and optionally `isLoggable(tag:priority:)`. Format overloads take a `KotlinArray`, so string interpolation in the message closure is simpler from Swift.
+
 ## Platform behaviour
 
 | | Android | iOS |
@@ -115,34 +145,34 @@ gradle :kmplogger:iosSimulatorArm64Test    # needs Xcode
 gradle :kmplogger:checkLegacyAbi           # fails when the public API changed
 gradle :kmplogger:updateLegacyAbi          # accept an intended API change
 gradle :kmplogger:dokkaGeneratePublicationHtml   # API docs in kmplogger/build/dokka/html
+scripts/build-xcframework.sh gradle          # XCFramework zip for Swift Package Manager, prints its checksum
 ```
 
 See `docs/system-design.html` for the design.
 
 ## Releasing
 
-Releases go to Maven Central through the Central Portal. One-time setup:
+Releases are made by the **Release** GitHub Actions workflow. It reads the version from `VERSION_NAME` in `gradle.properties`, then:
 
-1. Sign in at https://central.sonatype.com with the GitHub account. This verifies the `io.github.vinodkumarnalla` namespace.
-2. Generate a user token on the Account page.
-3. Create a GPG key and send the public key to `keyserver.ubuntu.com`.
-4. Add these to `~/.gradle/gradle.properties` (never to the repo):
-
-   ```
-   mavenCentralUsername=<token username>
-   mavenCentralPassword=<token password>
-   signingInMemoryKey=<output of gpg --export-secret-keys --armor KEY_ID, newlines as \n>
-   signingInMemoryKeyPassword=<key passphrase>
-   ```
+1. Runs the Android and iOS tests and the API check.
+2. Uploads to Maven Central.
+3. Builds the `KMPLoggerKit` XCFramework.
+4. Tags `v<version>` on a commit whose `Package.swift` points at that XCFramework.
+5. Creates the GitHub release with the XCFramework zip and the changelog section as notes.
 
 Each release:
 
-1. Set `VERSION_NAME` in `gradle.properties` and move the `Unreleased` changelog entries under that version.
-2. Run `gradle :kmplogger:publishToMavenLocal` and check `~/.m2/repository/io/github/vinodkumarnalla`.
-3. Run `gradle :kmplogger:publishAndReleaseToMavenCentral` on a Mac with Xcode, because the iOS targets need it. Use `publishToMavenCentral` instead to check the upload on central.sonatype.com before releasing it there.
-4. Tag the commit: `git tag v<version> && git push origin v<version>`.
+1. Open a PR that sets `VERSION_NAME` in `gradle.properties` and renames the changelog's `## Unreleased` entries to `## <version> (<date>)`. Merge it.
+2. On GitHub, go to **Actions > Release > Run workflow** and run it on `main`.
+   - With **Release on Maven Central automatically** off (the default), the workflow only uploads. Open **View Deployments** on https://central.sonatype.com and click **Publish**.
+   - With it on, the version is released straight away.
+3. The version is on Maven Central within about 30 minutes.
 
-A published version can't be changed or removed.
+The workflow stops before doing anything if the tag already exists or the changelog has no section for the version. A published version can't be changed or removed.
+
+The credentials are secrets of the `release` environment (Settings > Environments > release), which only `main` can use: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central Portal user token), `SIGNING_KEY` (output of `gpg --export-secret-keys --armor KEY_ID` with the header, footer and checksum lines removed, joined into one line) and `SIGNING_KEY_PASSWORD`. The public key must be on `keyserver.ubuntu.com`.
+
+To release from your own Mac instead, put the same four values in `~/.gradle/gradle.properties` as `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey` and `signingInMemoryKeyPassword`, and run `gradle :kmplogger:publishToMavenCentral`. That publishes the Maven artifacts only, not the Swift package.
 
 ## License
 
