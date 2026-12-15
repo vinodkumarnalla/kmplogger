@@ -1,0 +1,27 @@
+name: SampleApp
+options:
+  bundleIdPrefix: io.github.vinodkumarnalla.kmplogger
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  SampleApp:
+    type: application
+    platform: iOS
+    sources: [SampleApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.vinodkumarnalla.kmplogger.sample
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+        # The Kotlin framework is built by Gradle into this directory.
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../sample-shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "-framework SampleShared"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          if command -v gradle >/dev/null 2>&1; then GRADLE=gradle; else GRADLE=./gradlew; fi
+          $GRADLE :sample-shared:embedAndSignAppleFrameworkForXcode

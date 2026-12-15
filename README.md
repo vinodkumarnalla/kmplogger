@@ -84,9 +84,12 @@ On iOS the subsystem is `AppleLogging.subsystem`. When it is `null` the bundle i
 - On iOS, a call from a top-level function (not inside a class) gets no inferred tag.
 - Inferring the tag reads the call stack, which costs time on every untagged call. Pass a tag in hot paths.
 
-## Sample app
+## Sample apps
 
-`sample/` is an Android app that uses the library. It plants a `DebugTree` and a custom tree that shows warnings and errors on screen. Buttons log every level, formatted messages, exceptions, tags, a long message and a call from a background thread. Run `gradle :sample:installDebug` with a device attached, and watch `adb logcat`.
+Both samples plant a `DebugTree` and a custom tree that shows warnings and errors on screen. Buttons log every level, formatted messages, exceptions, tags, a long message and a call from a background thread. The iOS sample also logs through `asTree()` and sets `AppleLogging.subsystem`.
+
+- Android: `sample/`. Run `gradle :sample:installDebug` with a device attached, and watch `adb logcat`.
+- iOS: `sample-ios/` (SwiftUI) on top of the Kotlin module `sample-shared/`. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), run `xcodegen generate` in `sample-ios/`, open `SampleApp.xcodeproj` and run. Xcode builds the Kotlin framework with Gradle. View output in the Xcode console or in Console.app by filtering on the subsystem `io.github.vinodkumarnalla.kmplogger.sample`.
 
 ## Development
 
