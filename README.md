@@ -84,6 +84,10 @@ On iOS the subsystem is `AppleLogging.subsystem`. When it is `null` the bundle i
 - On iOS, a call from a top-level function (not inside a class) gets no inferred tag.
 - Inferring the tag reads the call stack, which costs time on every untagged call. Pass a tag in hot paths.
 
+## Sample app
+
+`sample/` is an Android app that uses the library. It plants a `DebugTree` and a custom tree that shows warnings and errors on screen. Buttons log every level, formatted messages, exceptions, tags, a long message and a call from a background thread. Run `gradle :sample:installDebug` with a device attached, and watch `adb logcat`.
+
 ## Development
 
 ```
