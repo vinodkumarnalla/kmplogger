@@ -179,10 +179,12 @@ public class KMPLogger private constructor() {
 
     private fun logResolved(
       priority: Int,
-      tag: String?,
+      explicit: String?,
       throwable: Throwable?,
       message: (() -> String)?,
     ) {
+      // An inferred tag is resolved first so that isLoggable sees it.
+      val tag = explicit ?: inferTag()
       // Skip building the message when the tree filters this call out.
       if (!isLoggable(tag, priority)) return
       val text = message?.invoke().orEmpty()
@@ -210,19 +212,35 @@ public class KMPLogger private constructor() {
      * Hands an already formatted message to this tree, honouring its [isLoggable] filter. Used
      * by [KMPLogger.asTree] to forward to planted trees without formatting twice.
      */
-    internal fun dispatch(priority: Int, tag: String?, message: String, t: Throwable?) {
+    internal fun dispatch(priority: Int, explicit: String?, message: String, t: Throwable?) {
+      val tag = explicit ?: inferTag()
       if (isLoggable(tag, priority)) log(priority, tag, message, t)
     }
+
+    /** Tag to use when a call has none. Returns `null` by default, so the call stays untagged. */
+    internal open fun inferTag(): String? = null
   }
 
   /**
    * A tree that writes to the platform's logging system: logcat on Android, the system log on
-   * iOS. A call without a tag is written under [DEFAULT_TAG].
+   * iOS. A call without a tag is tagged with the name of the class that made the call. When that
+   * cannot be found, [DEFAULT_TAG] is used.
    */
   public open class DebugTree internal constructor(
+    private val callerClasses: () -> List<String>,
     private val output: (priority: Int, tag: String, message: String) -> Unit,
   ) : Tree() {
-    public constructor() : this(::platformLog)
+    public constructor() : this(::callerClassNames, ::platformLog)
+
+    // Real call-site discovery with a custom output, for tests.
+    internal constructor(
+      output: (priority: Int, tag: String, message: String) -> Unit,
+    ) : this(::callerClassNames, output)
+
+    override fun inferTag(): String? {
+      val className = firstCallerClass(callerClasses()) ?: return null
+      return className.substringAfterLast('.')
+    }
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
       output(priority, tag ?: DEFAULT_TAG, message)

@@ -19,3 +19,4 @@
 - Day 15: `internal expect fun platformLog` with Android (`Log.println`) and iOS (`NSLog`) actuals. Adds `KMPLogger.DebugTree`, which writes through it under a default tag. Tag inference comes later.
 - Day 16: Android output splits messages longer than 4000 characters at newlines, cutting single lines that are still too long.
 - Day 17: iOS output uses `os_log` through a small cinterop wrapper. Priorities map to debug, info, default, error and fault types, the tag is the category, and `AppleLogging.subsystem` sets the subsystem (default: bundle identifier).
+- Day 20: `DebugTree` tags calls that have no tag with the name of the calling class on Android. The tag is resolved before `isLoggable`, and through `KMPLogger` and `asTree()`. Without a caller it uses `DEFAULT_TAG`.

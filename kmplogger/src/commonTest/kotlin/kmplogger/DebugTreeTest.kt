@@ -7,7 +7,8 @@ class DebugTreeTest {
   private class Line(val priority: Int, val tag: String, val message: String)
 
   private val lines = mutableListOf<Line>()
-  private val tree = KMPLogger.DebugTree { priority, tag, message ->
+  private var callers = listOf("kmplogger.KMPLogger\$Tree", "com.example.Foo", "com.example.Main")
+  private val tree = KMPLogger.DebugTree({ callers }) { priority, tag, message ->
     lines += Line(priority, tag, message)
   }
 
@@ -22,7 +23,20 @@ class DebugTreeTest {
   }
 
   @Test
-  fun missingTagUsesDefault() {
+  fun missingTagUsesCallerClass() {
+    tree.info { "hi" }
+    assertEquals("Foo", lines.single().tag)
+  }
+
+  @Test
+  fun explicitTagBeatsCallerClass() {
+    tree.info("Net") { "hi" }
+    assertEquals("Net", lines.single().tag)
+  }
+
+  @Test
+  fun missingTagAndCallerUsesDefault() {
+    callers = emptyList()
     tree.info { "hi" }
     assertEquals(KMPLogger.DebugTree.DEFAULT_TAG, lines.single().tag)
   }
