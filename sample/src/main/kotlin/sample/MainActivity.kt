@@ -25,6 +25,12 @@ class MainActivity : Activity() {
     }
     output = TextView(this).apply { text = "Warnings and errors appear here." }
 
+    column.addView(TextView(this).apply {
+      text = "KMPLogger Sample"
+      textSize = 22f
+      setPadding(0, 0, 0, 24)
+    })
+
     column.addButton("Log every level") { logEveryLevel() }
     column.addButton("Formatted message") { logFormatted() }
     column.addButton("Log an exception") { logException() }
@@ -34,7 +40,11 @@ class MainActivity : Activity() {
     column.addButton("Clear screen") { InAppTree.clear() }
     column.addView(output)
 
-    setContentView(ScrollView(this).apply { addView(column) })
+    // Apps targeting API 35+ draw under the system bars. Pad the content so nothing is hidden.
+    setContentView(ScrollView(this).apply {
+      fitsSystemWindows = true
+      addView(column)
+    })
   }
 
   override fun onResume() {
