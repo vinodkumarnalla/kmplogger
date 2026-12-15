@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 rootProject.name = "KMPLogger"
 
 include(":kmplogger")
+include(":sample")
+include(":sample-shared")
