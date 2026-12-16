@@ -191,3 +191,5 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Qu
 ## License
 
 Apache 2.0. See `LICENSE`.
+
+Inspired by [Timber](https://github.com/JakeWharton/timber). KMPLogger is an independent project and is not affiliated with or endorsed by Timber's authors.
