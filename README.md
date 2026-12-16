@@ -1,6 +1,19 @@
 # KMPLogger
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.vinodkumarnalla/kmplogger)](https://central.sonatype.com/artifact/io.github.vinodkumarnalla/kmplogger)
+[![License](https://img.shields.io/github/license/vinodkumarnalla/kmplogger)](LICENSE)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/docs/multiplatform.html)
+![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-brightgreen)
+[![Swift Package Manager](https://img.shields.io/badge/SwiftPM-compatible-orange?logo=swift&logoColor=white)](#swift-package-manager)
+
+**Timber for Kotlin Multiplatform.** Plant a tree, log from shared code, and get logcat on Android and `os_log` on iOS.
+
 A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS (`iosArm64`, `iosSimulatorArm64`, `iosX64`).
+
+```kotlin
+KMPLogger.plant(KMPLogger.DebugTree())
+KMPLogger.info { "User signed in" }   // tagged with the calling class, lazy, thread-safe
+```
 
 - Lazy messages: the message lambda only runs when a tree will log it.
 - Printf-style formatting that never throws.
@@ -9,6 +22,19 @@ A small, extensible logger for Kotlin Multiplatform. It targets Android and iOS 
 - Usable from Java.
 
 API reference: https://vinodkumarnalla.github.io/kmplogger/
+
+## Why KMPLogger
+
+If you know [Timber](https://github.com/JakeWharton/timber), the API is the same idea in common code. Compared with other KMP loggers:
+
+| | KMPLogger | Typical KMP logger |
+|---|---|---|
+| Timber-style `plant` / `Tree` API | Yes | Varies |
+| Message lambda runs only when a tree logs it | Yes | Varies |
+| Format strings that never throw | Yes | Rarely |
+| Tag inferred from calling class | Yes | Usually manual |
+| Native `os_log` on iOS and logcat on Android | Yes | Varies |
+| Callable from Java and Swift | Yes | Varies |
 
 ## Installation
 
@@ -181,6 +207,10 @@ The workflow stops before doing anything if the tag already exists or the change
 The credentials are secrets of the `release` environment (Settings > Environments > release), which only `main` can use: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central Portal user token), `SIGNING_KEY` (output of `gpg --export-secret-keys --armor KEY_ID` with the header, footer and checksum lines removed, joined into one line) and `SIGNING_KEY_PASSWORD`. The public key must be on `keyserver.ubuntu.com`.
 
 To release from your own Mac instead, put the same four values in `~/.gradle/gradle.properties` as `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey` and `signingInMemoryKeyPassword`, and run `gradle :kmplogger:publishToMavenCentral`. That publishes the Maven artifacts only, not the Swift package.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go in [Discussions](https://github.com/vinodkumarnalla/kmplogger/discussions). If KMPLogger is useful to you, a star helps other people find it.
 
 ## License
 
